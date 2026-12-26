@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [30, 35] # older emulators have a browser part from before 2020, too old for the game
+        api: [33, 35] # older emulators carry a browser part too old for the game; real phones update theirs
     steps:
       - uses: actions/checkout@v4
       - name: Tools

@@ -11,6 +11,8 @@ shot() {
   echo "SHOT $1 $(convert shots/$1.png -resize 360x -quality 70 jpg:- | base64 -w0)"
 }
 adb install android/build/mining-puzzle.apk || fail install
+# Android's own "Viewing full screen" note would cover the game.
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 for turn in 1 2; do
   adb shell am start -W -n $app/.MainActivity || fail start
@@ -18,9 +20,10 @@ for turn in 1 2; do
   shot start$turn
   adb shell pidof $app > /dev/null || fail "the app closed on start $turn"
   if [ $turn = 1 ]; then
-    # Drags the middle piece onto the board. The next start must still show it there.
-    adb shell input swipe 540 1990 540 1150 1500
-    sleep 6
+    # Drags the pieces onto the board. The next start must still show them there.
+    adb shell input swipe 540 1975 540 1100 1200; sleep 3
+    adb shell input swipe 200 1975 300 1450 1200; sleep 3
+    adb shell input swipe 880 1975 800 1500 1200; sleep 3
     shot dragged
   fi
   adb shell am force-stop $app
