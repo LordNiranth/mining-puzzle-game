@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Fair block puzzle</title>
+<meta name="claude:search" content="A playable pixel art mining puzzle game. Drag three pieces onto the board dug into the ground and fill rows or columns to crack rock; break it all to dig to the next depth. Every set dealt has at least one way to fit. Coal, crystal, sand and mines set off chains, harder rock appears every five depths, a buried archway at the bottom of Earth starts an alien story, on the volcanic moon magmite heals if it is left alone, on the ice world shiverite shatters and cracks the rock around it, on the low-gravity world driftite makes sand drop everything upward, on the living world creepstone grows and swallows blocks, and on the company homeworld echolith repeats the last special. Choices along the way lead to one of three endings. Also called a block placement or grid puzzle game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&display=swap">
+<style>
+:root{color-scheme:dark;--u:3px;--bu:3.3px;--trim:0;--dot:url(img/dot.png);--dot8:url(img/dot8.png);--line:url(img/line.png);--line8:url(img/line8.png);--square:url(img/square.png);--square8:url(img/square8.png);--corner:url(img/corner.png);--corner8:url(img/corner8.png);--hook:url(img/hook.png);--hook8:url(img/hook8.png);--bump:url(img/bump.png);--bump8:url(img/bump8.png);}
+/*each world has its own block colors (art/blocks.py)*/
+:root[data-world=moon]{--dot:url(img/moon-dot.png);--dot8:url(img/moon-dot8.png);--line:url(img/moon-line.png);--line8:url(img/moon-line8.png);--square:url(img/moon-square.png);--square8:url(img/moon-square8.png);--corner:url(img/moon-corner.png);--corner8:url(img/moon-corner8.png);--hook:url(img/moon-hook.png);--hook8:url(img/moon-hook8.png);--bump:url(img/moon-bump.png);--bump8:url(img/moon-bump8.png);}
+:root[data-world=ice]{--dot:url(img/ice-dot.png);--dot8:url(img/ice-dot8.png);--line:url(img/ice-line.png);--line8:url(img/ice-line8.png);--square:url(img/ice-square.png);--square8:url(img/ice-square8.png);--corner:url(img/ice-corner.png);--corner8:url(img/ice-corner8.png);--hook:url(img/ice-hook.png);--hook8:url(img/ice-hook8.png);--bump:url(img/ice-bump.png);--bump8:url(img/ice-bump8.png);}
+:root[data-world=low]{--dot:url(img/low-dot.png);--dot8:url(img/low-dot8.png);--line:url(img/low-line.png);--line8:url(img/low-line8.png);--square:url(img/low-square.png);--square8:url(img/low-square8.png);--corner:url(img/low-corner.png);--corner8:url(img/low-corner8.png);--hook:url(img/low-hook.png);--hook8:url(img/low-hook8.png);--bump:url(img/low-bump.png);--bump8:url(img/low-bump8.png);}
+:root[data-world=live]{--dot:url(img/live-dot.png);--dot8:url(img/live-dot8.png);--line:url(img/live-line.png);--line8:url(img/live-line8.png);--square:url(img/live-square.png);--square8:url(img/live-square8.png);--corner:url(img/live-corner.png);--corner8:url(img/live-corner8.png);--hook:url(img/live-hook.png);--hook8:url(img/live-hook8.png);--bump:url(img/live-bump.png);--bump8:url(img/live-bump8.png);}
+:root[data-world=home]{--dot:url(img/home-dot.png);--dot8:url(img/home-dot8.png);--line:url(img/home-line.png);--line8:url(img/home-line8.png);--square:url(img/home-square.png);--square8:url(img/home-square8.png);--corner:url(img/home-corner.png);--corner8:url(img/home-corner8.png);--hook:url(img/home-hook.png);--hook8:url(img/home-hook8.png);--bump:url(img/home-bump.png);--bump8:url(img/home-bump8.png);}
+.coal{--s:url(img/coal.png);--s8:url(img/coal8.png)}.crystal{--s:url(img/crystal.png);--s8:url(img/crystal8.png)}.sand{--s:url(img/sand.png);--s8:url(img/sand8.png)}.mine{--s:url(img/mine.png);--s8:url(img/mine8.png)}.h1{--c:url(img/h1.png)!important}.h2{--c:url(img/h2.png)!important}.h3{--c:url(img/h3.png)!important}.h4{--c:url(img/h4.png)!important}.h5{--c:url(img/h5.png)!important}
+.s1{--c:url(img/s1.png)!important}
+.e2{--c:url(img/e2.png)!important}.e1{--c:url(img/e1.png)!important}
+.c1{--c:url(img/c1.png)!important}.c2{--c:url(img/c2.png)!important}
+.d2{--c:url(img/d2.png)!important}.d1{--c:url(img/d1.png)!important}
+.m2{--c:url(img/m2.png)!important}.m12,.m11{--c:url(img/m1.png)!important}.m10{--c:url(img/m1f.png)!important}
+*{box-sizing:border-box;min-width:0}
+/*iPhone: no double-tap zoom, no gray tap flash, no text bubble on a long press*/
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}button,select,#game{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}#game{user-select:none;-webkit-user-select:none}
+body{margin:0;background:#1b0e0c;color:#fff;font:22px/1.15 "Jersey 15","Barlow Condensed","Arial Narrow",sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:44px;padding:0 14px 3px;border:var(--u) solid #1b0e0c;background:#8a5236;box-shadow:inset 0 var(--u) 0 #b9764c,inset 0 calc(var(--u)*-1) 0 #5b3329;cursor:pointer;border-radius:0}
+button:active{box-shadow:inset 0 var(--u) 0 #5b3329}
+button:disabled{filter:brightness(.55);cursor:default}
+:focus-visible{outline:3px solid #35e0c8;outline-offset:2px}
+[hidden]{display:none!important}
+img,.tile,#board i,#next i,#game,#glow{image-rendering:pixelated}
+.tile{display:block;background:var(--s,none) 0 0/100% 100% no-repeat,var(--c) 0 0/100% 100% no-repeat}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#game{position:relative;width:calc(var(--u)*130);margin:0 auto;background:#432320 0 0/100% auto no-repeat;overflow:hidden}
+#game[data-sky=earth1]{background-image:url(img/earth1.png)}#game[data-sky=earth2]{background-image:url(img/earth2.png)}#game[data-sky=earth3]{background-image:url(img/earth3.png)}#game[data-sky=moon1]{background-image:url(img/moon1.png);background-color:#8a2418}#game[data-sky=moon2]{background-image:url(img/moon2.png);background-color:#8a2418}
+#game[data-sky=home1]{background-image:url(img/home1.png);background-color:#3a3c50}#game[data-sky=home2]{background-image:url(img/home2.png);background-color:#1a1a30}
+#game[data-sky=live1]{background-image:url(img/live1.png);background-color:#1c3326}#game[data-sky=live2]{background-image:url(img/live2.png);background-color:#0f2029}
+#game[data-sky=low1]{background-image:url(img/low1.png);background-color:#2c1d4c}#game[data-sky=low2]{background-image:url(img/low2.png);background-color:#1b1238}
+#game[data-sky=ice1]{background-image:url(img/ice1.png);background-color:#1c365c}#game[data-sky=ice2]{background-image:url(img/ice2.png);background-color:#1a284a}
+#play{padding-top:calc(var(--u)*96)}
+#hud{position:absolute;inset:calc(var(--u)*(4 + var(--trim))) calc(var(--u)*7) auto;display:flex;justify-content:space-between;text-shadow:0 var(--u) 0 #0f1a2c}
+#hud>div:last-child{text-align:right}
+h1,#score{margin:0;font-size:calc(var(--u)*13);line-height:.85;font-weight:400}
+#dname,#dline{margin-top:var(--u);font-size:calc(var(--u)*7);line-height:1}
+#bar{position:absolute;left:calc(var(--u)*65 - var(--bu)*60);width:calc(var(--bu)*120);top:calc(var(--u)*86);height:calc(var(--u)*4);background:#1b0e0c;border:var(--u) solid #1b0e0c}
+#bar div{height:100%;background:#ffc52e;transition:width .3s steps(6)}
+#glow{position:absolute;right:0;top:calc(var(--u)*200);width:calc(var(--u)*70);height:calc(var(--u)*70);background:url(img/glow.png) 0 0/100% 100%;visibility:hidden}
+#glow.on{visibility:visible;transform:translateY(calc(var(--u)*var(--gy)));animation:hum var(--beat) steps(4) infinite alternate}
+@keyframes hum{from{opacity:1}to{opacity:.55}}
+#seam{position:absolute;left:0;bottom:0;top:calc(var(--u)*96);background:url(img/seam.png) 0 0/calc(var(--u)*130) auto no-repeat;width:100%;pointer-events:none;visibility:hidden}#seam.on{visibility:visible;clip-path:inset(calc(var(--u)*var(--cut)) 0 0 0);animation:hum var(--beat) steps(4) infinite alternate}
+/*the floor gives way before the archway*/
+#game.fall #play{animation:shake .2s steps(2) 8}#game.fall #tray,#game.fall #acts,#game.fall #next{visibility:hidden}
+#game.fall #board>div::before{content:'';position:absolute;inset:0 var(--u) var(--u) 0;background:#6cf0dc;opacity:0;animation:lit .5s steps(4) var(--w) forwards}
+@keyframes shake{0%{transform:translate(var(--u),0)}50%{transform:translate(calc(var(--u)*-1),var(--u))}100%{transform:none}}
+@keyframes lit{50%{background:#6cf0dc;opacity:.8}100%{background:#d8fff8;opacity:1}}
+/*magmite*/
+#board .m10 i{animation:flare .8s steps(3) infinite alternate}@keyframes flare{to{filter:brightness(.72)}}
+#board .heal::before{content:'';position:absolute;inset:0 var(--u) var(--u) 0;border:calc(var(--u)*2) solid #ffd75e;animation:flame .7s steps(5) forwards;z-index:1}
+/*the board and a dragged piece are drawn about 10% larger than the rest: --bu is their art pixel. #pit is the hole and its frame, cut from the world's picture at that size*/
+#play{--in:calc(var(--u)*64.5 - var(--bu)*55.5);--at:calc(var(--u)*96)}#board,#lift,#ghost{--u:var(--bu)}
+#pit{position:absolute;left:calc(var(--u)*65 - var(--bu)*60);top:calc(var(--u)*96 - var(--bu)*4);width:calc(var(--bu)*120);height:calc(var(--bu)*120);background:var(--pit) calc(var(--bu)*-5) calc(var(--bu)*-92)/calc(var(--bu)*130) auto no-repeat;image-rendering:pixelated}
+#board{position:relative;margin-left:var(--in);width:calc(var(--u)*112);height:calc(var(--u)*112);display:grid;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#board>div{padding:0 var(--u) var(--u) 0;display:grid;position:relative}
+#board i{display:block}
+/*echolith shows the special it will repeat, with a corner in the crystal's color, and rings out when it does*/
+#board .tint i{position:relative}#board .tint i::after{content:'';position:absolute;right:var(--u);bottom:calc(var(--u)*2);width:calc(var(--u)*3);height:calc(var(--u)*3);background:var(--l);box-shadow:0 0 0 var(--u) #14101f}
+#board .ring{z-index:3}#board .ring::before{content:'';position:absolute;inset:-60%;border:calc(var(--u)*2) solid #d8c0ff;outline:var(--u) solid #8a5ae0;animation:boom .3s steps(5) forwards}
+/*creepstone: the sprout shows the square it will grow into, on top of any block there, and swells during the last set before it does*/
+#board .bud i{position:relative}#board .bud i::after{content:'';position:absolute;inset:0;background:url(img/bud.png) 0 0/100% 100% no-repeat;image-rendering:pixelated}#board .ripe i::after{background-image:url(img/bud2.png);animation:swell .7s steps(3) infinite alternate}@keyframes swell{to{transform:scale(.86)}}
+/*a block on the sprout: the vine closes around it in 4 stages, from the creepstone's side (--r turns it)*/
+#board .vine i::after{animation:none;transform:rotate(var(--r))}#board .v0 i::after{background-image:url(img/vine0.png)}#board .v1 i::after{background-image:url(img/vine1.png)}#board .v2 i::after{background-image:url(img/vine2.png)}#board .v3 i::after{background-image:url(img/vine3.png)}#board .crawl i::after{animation:crawl .6s steps(6)}@keyframes crawl{from{clip-path:inset(0 45% 0 0)}to{clip-path:inset(0)}}
+#board .grown i{animation:grown .4s steps(5)}@keyframes grown{from{transform:scale(.3)}}
+#board .on i,#board .pre i{background:var(--s,none) 0 0/100% 100% no-repeat,var(--c) 0 0/100% 100% no-repeat}
+#board .pre i{opacity:.6}
+#board .bad i{box-shadow:inset 0 0 0 var(--u) #ff4b33}
+#board .hit::after{content:'';position:absolute;inset:0 var(--u) var(--u) 0;border:var(--u) solid #fff}
+#board .crack i{animation:crack .3s steps(4)}
+#board .land::before{content:'';position:absolute;inset:calc(var(--u)*3) calc(var(--u)*4) calc(var(--u)*4) calc(var(--u)*3);border:var(--u) dashed var(--l);z-index:1}
+#board .boom{z-index:3}#board .flame{z-index:2}
+#board .boom::before{content:'';position:absolute;inset:-100%;background:conic-gradient(#fff6c8 0 25%,#ff9a2e 0 50%,#fff6c8 0 75%,#ff4b33 0) 0 0/calc(var(--u)*6) calc(var(--u)*6);clip-path:polygon(30% 0,70% 0,70% 12%,88% 12%,88% 30%,100% 30%,100% 70%,88% 70%,88% 88%,70% 88%,70% 100%,30% 100%,30% 88%,12% 88%,12% 70%,0 70%,0 30%,12% 30%,12% 12%,30% 12%);animation:boom .3s steps(5) forwards}
+#board .flame::before{content:'';position:absolute;inset:0;background:conic-gradient(#ffd75e 0 25%,#ff7a1f 0 50%,#ffd75e 0 75%,#e5531f 0) 0 0/calc(var(--u)*4) calc(var(--u)*4);animation:flame .3s steps(4) forwards}
+/*driftite: specks rise over the board for as long as sand would make things fall up*/
+#lift{position:absolute;left:var(--in);top:var(--at);width:calc(var(--u)*111);height:calc(var(--u)*111);pointer-events:none;z-index:1;visibility:hidden;image-rendering:pixelated;background:url(img/lift.png) 0 0/calc(var(--u)*56) calc(var(--u)*56);opacity:.6}
+#lift.on{visibility:visible;animation:lift 7s steps(56) infinite}@keyframes lift{to{background-position-y:calc(var(--u)*-56)}}
+/*shiverite: a burst of ice over every square it cracks*/
+#board .shat{z-index:3}#board .shat::before{content:'';position:absolute;inset:-100%;background:conic-gradient(#fff 0 25%,#b9e9ff 0 50%,#fff 0 75%,#a99cf0 0) 0 0/calc(var(--u)*6) calc(var(--u)*6);clip-path:polygon(50% 0,56% 34%,78% 6%,68% 38%,100% 28%,72% 48%,100% 62%,68% 60%,84% 94%,58% 68%,50% 100%,42% 68%,16% 94%,32% 60%,0 62%,28% 48%,0 28%,32% 38%,22% 6%,44% 34%);animation:boom .3s steps(5) forwards}
+#board.dig{animation:dig .5s steps(8)}
+#board .drop i{animation:drop .3s ease-in}
+#board .pop i{animation:pop .3s steps(5) forwards}
+.nums #board .rk::after{content:attr(data-h);position:absolute;right:var(--u);bottom:var(--u);width:calc(var(--u)*6);background:#1b0e0c;font-size:calc(var(--u)*7);line-height:1;text-align:center;inset-block-start:auto;border:0}
+#board .num::after{content:attr(data-n);position:absolute;inset:0 var(--u) var(--u) 0;display:grid;place-items:center;font-size:calc(var(--u)*11);text-shadow:var(--u) var(--u) 0 #1b0e0c}
+@keyframes flame{to{opacity:0}}
+@keyframes boom{from{transform:scale(.2)}to{transform:scale(1);opacity:0}}
+@keyframes crack{25%{transform:translateX(calc(var(--u)*-1))}75%{transform:translateX(var(--u))}}
+@keyframes dig{from{transform:translateY(calc(var(--u)*16));opacity:0}}
+@keyframes pop{30%{transform:scale(1.1)}100%{transform:scale(.1);opacity:0}}
+@keyframes drop{from{transform:translateY(calc(var(--d)*var(--u)*-14))}}
+#line{display:flex;gap:8px;align-items:center;margin:calc(var(--u)*5) calc(var(--u)*7) 0;height:calc(var(--u)*15)}
+#msg{margin:0;flex:1;font-size:calc(var(--u)*7);line-height:1;color:#f4dcc4}
+#next{display:flex;gap:var(--u)}#next i{width:calc(var(--u)*13);height:calc(var(--u)*13);background:var(--s) 0 0/100% 100%}
+#tray{position:relative;display:grid;grid-template-columns:repeat(3,1fr);height:calc(var(--u)*42);margin:0 calc(var(--u)*3)}
+#tray button{padding:0;display:grid;place-items:center;border:var(--u) solid transparent;background:none;box-shadow:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#tray button.sel{border-color:#ffc52e}
+#tray .nofit .piece{opacity:.35}#tray .held .piece{visibility:hidden}
+.piece{display:grid;pointer-events:none}.piece .tile{margin:0 var(--u) var(--u) 0}
+.sm .tile{margin:0;background-image:var(--s8,none),var(--c8)}
+#ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:9}
+#acts{position:relative;display:flex;flex-wrap:wrap;gap:8px;padding:calc(var(--u)*2) calc(var(--u)*7) calc(var(--u)*6)}#acts button{flex:1 1 auto}
+</style>
+<style>
+/*tablets and other wide screens: the land fills the screen and the game sits in the middle of it*/
+#land{display:none}
+.wide #stage{position:relative;min-height:100vh;overflow:hidden;padding-top:var(--top);background:var(--sky)}
+.wide #land{display:block;position:absolute;top:var(--top);bottom:0;left:0;right:0;background:var(--ground) calc(var(--left) - var(--u)*260) 0/calc(var(--u)*650) auto repeat-x;image-rendering:pixelated}
+.wide #game{margin-left:var(--left);background:none;overflow:visible}
+.wide #flash{position:fixed}
+/*screens wider than they are tall: pieces beside the board, buttons on the other side*/
+.side #play{height:calc(var(--u)*118 + var(--bu)*112)}.side #line{margin-top:calc(var(--u)*3)}
+.side #tray,.side #acts{position:absolute;top:calc(var(--u)*92);margin:0;background:rgba(12,8,22,.62);border:var(--u) solid rgba(12,8,22,.8)}
+.side #tray{left:calc(var(--u)*65 + var(--bu)*61);width:calc(var(--u)*46);height:calc(var(--u)*132);grid-template:repeat(3,1fr)/1fr}
+.side #acts{right:calc(var(--u)*65 + var(--bu)*61);width:calc(var(--u)*46);flex-direction:column;flex-wrap:nowrap;padding:calc(var(--u)*3)}.side #acts button{flex:none;line-height:1;padding:4px 6px 7px}
+.side #game.told #tray,.side #game.told #acts{visibility:hidden}
+/*short screens, such as a phone's browser: the top of the sky is cut off, --trim art pixels of it, so the pieces stay in sight*/
+#stage{display:flow-root;overflow:hidden}#game{margin-top:calc(var(--u)*var(--trim)*-1)}.wide #land{margin-top:calc(var(--u)*var(--trim)*-1)}
+#game #story{top:calc(var(--u)*var(--trim))}.side #game #story{top:calc(var(--u)*max(30,var(--trim) + 2))}
+.tight #hud{inset-block-start:calc(var(--u)*(2 + var(--trim)))}.tight h1,.tight #score{font-size:calc(var(--u)*10)}.tight #dname,.tight #dline{margin-top:0;font-size:calc(var(--u)*6.4)}
+.tight #line{margin-top:calc(var(--u)*3)}.tight #acts{padding-top:0}.side #acts{padding-top:calc(var(--u)*3)}
+</style>
+<div id="stage"><div id="land"></div>
+<main id="game" data-sky="earth1"><div id="play">
+<div id="hud"><div><h1 id="world">Earth</h1><div id="dname">Depth 1 of 15</div></div><div><div id="score">0</div><div id="dline">2 rocks left</div></div></div>
+<div id="bar"><div></div></div><div id="seam"></div><div id="pit"></div><div id="glow"></div>
+<div id="board" tabindex="0" role="application" aria-label="Game board. Pick a piece, then use the arrow keys and Enter to place it."></div>
+<div id="lift"></div>
+<div id="line"><p id="msg" role="status"></p><div id="next" role="img"></div></div>
+<div id="tray"></div>
+<div id="acts"><button id="retry" hidden>Retry depth</button><button id="show" hidden>Show me how they fit</button><button id="undo">Undo</button><button id="new">New game</button></div>
+</div>
+<style>
+#story{position:absolute;inset:0;z-index:5;background:#f7f7fb;color:#211b36;display:flex;flex-direction:column}
+#pic{display:block;width:100%;height:auto;background:#cfcddd}
+#say{flex:1;border-top:calc(var(--u)*2) solid #56537a;padding:calc(var(--u)*6) calc(var(--u)*8);display:flex;flex-direction:column;gap:calc(var(--u)*5)}
+#sby{font-size:calc(var(--u)*6.7);color:#55507a}#sh{margin:0;font-size:calc(var(--u)*12.3);line-height:1;font-weight:400;outline:0}#sp{margin:0;font-size:calc(var(--u)*7.4);line-height:1.2}
+#sgo{display:grid;gap:9px}#sgo button{min-height:50px;font-size:calc(var(--u)*8);border-color:#140f26;background:#332c57;color:#fff;box-shadow:inset 0 var(--u) 0 #655b99,inset 0 calc(var(--u)*-2) 0 #1f1a3b}
+#sgo button+button{background:#fff;color:#211b36;box-shadow:inset 0 calc(var(--u)*-2) 0 #cfcddd}
+#flash{position:absolute;inset:0;z-index:6;background:#d8fff8;opacity:0;pointer-events:none}#flash.go{animation:flash 1.1s steps(10)}
+@keyframes flash{0%,35%{opacity:1}100%{opacity:0}}
+.wide #story{box-shadow:0 0 0 var(--u) #140f26,0 0 0 200vmax rgba(10,8,20,.6)}
+.side #story{inset:calc(var(--u)*30) auto auto calc(var(--u)*-70);width:calc(var(--u)*270);min-height:calc(var(--u)*166);flex-direction:row}.side #pic{width:calc(var(--u)*130);height:calc(var(--u)*166);object-fit:cover;object-position:top}
+.side #say{border-top:0;border-left:calc(var(--u)*2) solid #56537a}.side #sgo{margin-top:auto}
+</style>
+<div id="story" hidden><img id="pic" alt=""><div id="say"><div id="sby"></div><h2 id="sh" tabindex="-1"></h2><p id="sp"></p><div id="sgo"></div></div></div><div id="flash"></div>
+</main></div>
+<style>
+#lab{width:min(100% - 32px,560px);margin:32px auto 48px;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#lab h2{font:400 32px/1 "Jersey 15",sans-serif;margin:32px 0 8px}#lab p{margin:0 0 12px;color:#d9c3b4}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+#lab button,#lab select{font:400 20px "Jersey 15",sans-serif;flex:none}
+#lab ul{list-style:none;margin:0 0 12px;padding:0}#lab .tile{width:39px;height:39px}
+#rocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:12px 8px}#rocks .tile{margin-bottom:4px}#rocks b{display:block;font-weight:400;color:#d9c3b4}
+#auto,#rnum{width:26px;height:26px;margin:0;accent-color:#ffc52e;flex:none}
+#mine-code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;font-size:18px}#code{flex:1;min-height:44px;padding:0 10px;font-size:18px;border:3px solid #8a5236;background:#2a1613;border-radius:0}#back label{flex:none}
+/*testing tools, and rocks you haven't met yet*/
+:root:not(.tools) .tester{display:none!important}
+#kinds li{display:grid;grid-template-columns:39px 1fr auto;gap:14px;align-items:center;padding:10px 0;line-height:1.4}#kinds b{display:block}#kinds .tile{--c:var(--line)}
+</style>
+<section id="lab"><h2>Your place</h2><p>Best score: <b id="best">0</b></p>
+<p id="why">Your game saves itself on this device. If it ever goes missing, this code brings you back to the start of your depth, with your score and story choices.</p>
+<div class="row"><output id="mine-code"></output><button id="copy">Copy code</button></div>
+<form class="row" id="back"><label for="code">Have a code?</label><input id="code" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="dig-7-..."><button>Go</button></form><p id="told" role="status"></p>
+<div class="tester"><h2>Testing tools</h2><p>Only you see these. They won't be in the real game.</p>
+<div class="row"><label for="from">Start a new game at</label><select id="from"></select></div>
+<div class="row"><label for="beat">Watch a story scene</label><select id="beat"></select></div>
+<div class="row"><span>Your game waits while you watch</span><button id="watch">Play it</button></div>
+<label class="row" for="auto"><span>Add a special block to every set</span><input type="checkbox" id="auto" checked></label>
+<label class="row" for="rnum"><span>Show numbers on rocks</span><input type="checkbox" id="rnum"></label>
+</div>
+<h2>Rocks</h2><p>Break all the rock to dig down. The pieces get bigger and a harder rock joins the mix every 5 depths. Each hit wears a rock down to the next softer kind.</p>
+<ul id="rocks"><li><span class="tile h1"></span>Sandstone<b>1 clear</b></li><li data-from="6"><span class="tile h2"></span>Limestone<b>2 clears</b></li><li data-from="11"><span class="tile h3"></span>Granite<b>3 clears</b></li><li data-from="16"><span class="tile h4"></span>Basalt<b>4 clears</b></li><li data-from="21"><span class="tile h5"></span>Obsidian<b>5 clears</b></li><li data-from="16"><span class="tile m2"></span>Magmite<b>2 clears, heals</b></li><li data-from="26"><span class="tile s1"></span>Shiverite<b>1 clear, shatters</b></li><li data-from="36"><span class="tile d2"></span>Driftite<b>2 clears, floats</b></li><li data-from="46"><span class="tile c1"></span>Creepstone<b>1 clear, grows</b></li><li data-from="46"><span class="tile c2"></span>Swallowed block<b>2 clears</b></li><li data-from="56"><span class="tile e2"></span>Echolith<b>2 clears, repeats</b></li></ul>
+<p data-from="16">Magmite joins on the volcanic moon. It takes 2 clears. If you crack it and then leave it alone for 2 full sets, it heals. It turns bright yellow during the last set before it does.</p>
+<p data-from="26">Shiverite joins on the ice world. It breaks in 1 clear and shatters, which hits every rock touching it 2 more times, corners too. One shiverite can set off the next.</p>
+<p data-from="36">Driftite joins on the low-gravity world. It takes 2 clears. While any of it is on the board, sand makes everything except rock fall up. A piece that hits driftite earns a sand. Break the last driftite and things fall down again.</p>
+<p data-from="46">Creepstone joins on the living world. It breaks in 1 clear, but it grows. A sprout shows the square it wants next, and if nothing stops it, that square turns into creepstone 2 sets later. A block on the sprout slows it down: the vine needs up to 4 sets to wrap around the block, and then it swallows it, even a special one. A swallowed block takes 2 clears to break. To stop it, break the creepstone beside the sprout. It never swallows other rock and never finishes a row or column.</p>
+<p data-from="56">Echolith joins on the company homeworld. It takes 2 clears. Each hit sets off the last special again, from the echolith's own square. The picture on it shows which one: coal, crystal, sand or mine. If it is a crystal, the small corner shows the color. If you set off a special in the same clear, it repeats that one.</p>
+<p id="info"></p>
+<h2>Special blocks</h2><p class="tester">"Deal it" swaps your pieces for a new set with that block. That game won't count toward your best.</p>
+<ul id="kinds">
+<li><span class="tile coal"></span><span><b>Coal</b>Burns everything in its row and column. Earn it by clearing 2 lines at once.</span><button class="tester" data-k="coal" aria-label="Deal coal">Deal it</button></li>
+<li><span class="tile crystal"></span><span><b>Crystal</b>Clears every block of its color. Earn it by clearing 3 or more lines at once.</span><button class="tester" data-k="crystal" aria-label="Deal crystal">Deal it</button></li>
+<li><span class="tile sand"></span><span><b>Sand</b>Everything except rock drops. Dashed outlines show where blocks will land. Earn it by clearing lines with 2 pieces in a row.</span><button class="tester" data-k="sand" aria-label="Deal sand">Deal it</button></li>
+<li data-from="11"><span class="tile mine"></span><span><b>Mine</b>Joins from depth 11. Blows up everything touching it, and rock beside it in a cleared row takes 2 hits. Earn it by hitting 2 or more rocks with one piece.</span><button class="tester" data-k="mine" aria-label="Deal mine">Deal it</button></li>
+</ul></section>
+<script>
+/*RULES: the whole piece-picking logic. It sees only the board, never score or anything else.*/
+const SHAPES=[
+ ['dot',2,'#'],
+ ['line',3,'##'],['line',3,'#/#'],['line',4,'###'],['line',4,'#/#/#'],['line',3,'####'],['line',3,'#/#/#/#'],['line',2,'#####'],['line',2,'#/#/#/#/#'],
+ ['square',5,'##/##'],['square',2,'###/###/###'],['square',2,'###/###'],['square',2,'##/##/##'],
+ ['corner',2,'#./##'],['corner',2,'.#/##'],['corner',2,'##/#.'],['corner',2,'##/.#'],
+ ['corner',1,'#../#../###'],['corner',1,'..#/..#/###'],['corner',1,'###/#../#..'],['corner',1,'###/..#/..#'],
+ ['hook',1,'#./#./##'],['hook',1,'.#/.#/##'],['hook',1,'##/#./#.'],['hook',1,'##/.#/.#'],['hook',1,'#../###'],['hook',1,'..#/###'],['hook',1,'###/#..'],['hook',1,'###/..#'],
+ ['bump',1.5,'###/.#.'],['bump',1.5,'.#./###'],['bump',1.5,'#./##/#.'],['bump',1.5,'.#/##/.#'],
+ ['bump',1,'##./.##'],['bump',1,'.##/##.'],['bump',1,'#./##/.#'],['bump',1,'.#/##/#.']
+].map(([fam,w,s])=>{const g=s.split('/'),cells=[];g.forEach((r,y)=>[...r].forEach((c,x)=>c=='#'&&cells.push([x,y])));return{fam,w,cells,W:g[0].length,H:g.length}});
+/*Magmite is rock too: "rock:m", the clears left, then how many sets until it heals. No last digit means it is whole.
+  It heals only between sets, before the next one is dealt, so the check that a set fits always sees the real board.*/
+const MOON=16,MAGMITE=2,PATIENCE=2;
+const magmite=v=>!!v&&v.startsWith('rock:m');/*not kind()[0]: a mine starts with m too*/
+function heal(b){const healed=[];b=b.map((v,k)=>{if(!magmite(v))return v;const m=kind(v);if(!m[2])return v;if(+m[2])return'rock:m'+m[1]+(m[2]-1);
+ healed.push(k);const l=+m[1]+1;return'rock:m'+l+(l<MAGMITE?PATIENCE-1:'')});return{b,healed}}
+/*Shiverite is rock too: "rock:s1". One clear breaks it, and then it shatters: every rock touching it takes SHATTER hits more.
+  Shiverite that is hit by another shatters as well. Ordinary blocks are left alone. It never acts by itself.*/
+const ICE=26,SHATTER=2;
+const shiver=v=>v=='rock:s1';
+const worn=(v,l)=>magmite(v)?'rock:m'+l+PATIENCE:drifty(v)?'rock:d'+l:echoing(v)?'rock:e'+l:creepy(v)?'rock:c'+l:'rock:h'+l;/*a rock after a hit, with l clears left*/
+/*Driftite is rock too: "rock:d" and the clears left. While any is on the board, sand makes blocks fall up instead of down.
+  It counts after the clear: breaking the last one brings gravity back in time for sand in the same clear. A piece that hits it earns a sand.*/
+const DRIFT=36,DRIFTITE=2;
+const drifty=v=>!!v&&v.startsWith('rock:d');
+/*Creepstone is rock too: "rock:c" and the clears left: 1, or SWALLOWED when it grew over a block. It grows into one square at a time, and swallows a block that is there. The sprout {k, p} shows which square, and p is how far it has got.
+  It needs VINE steps. On an empty square it takes 2 a set, so it is there in 2 sets. A block in the way slows it to 1 a set, while the vine closes around the block.
+  It grows only between sets, before the next one is dealt, so the check that a set fits always sees the real board.
+  It never covers other rock, never fills the last gap in a row or column, and stops at CROWD creepstones.*/
+const LIVE=46,CROWD=6,VINE=4;
+const creepy=v=>!!v&&v.startsWith('rock:c'),SWALLOWED=2;
+function sides(k,n){const x=k%n,o=[];if(x)o.push(k-1);if(x<n-1)o.push(k+1);if(k>=n)o.push(k-n);if(k<n*n-n)o.push(k+n);return o}
+function canGrow(b,n,k){if(b[k]&&hue(b[k])=='rock'||!sides(k,n).some(j=>creepy(b[j])))return false;if(b[k])return true;/*a swallowed block leaves its line as full as it was*/let r=0,c=0;for(let j=0;j<n;j++){r+=!b[(k/n|0)*n+j];c+=!b[j*n+k%n]}return r>1&&c>1}
+function sprout(b,n){if(b.filter(creepy).length>=CROWD)return null;const o=b.map((_,k)=>k).filter(k=>canGrow(b,n,k));return o.length?{k:o[Math.random()*o.length|0],p:0}:null}
+const grip=bud=>bud.p??(bud.ripe?2:0);/*saves from before the vine had ripe instead*/
+function creep(b,n,bud){if(!bud||!canGrow(b,n,bud.k))return{b,bud:sprout(b,n),grew:-1};/*nothing left beside it: it starts again somewhere else*/
+ const p=grip(bud)+(b[bud.k]?1:2);if(p<VINE)return{b,bud:{k:bud.k,p},grew:-1};
+ b=b.slice();b[bud.k]='rock:c'+(b[bud.k]?SWALLOWED:1);return{b,bud:sprout(b,n),grew:bud.k}}
+/*Echolith is rock too: "rock:e" and the clears left. Each time it is hit, it sets off the last special again from its own square.
+  Specials in the same clear go first, so it repeats those. "last" is a special's kind, and for crystal its color too: "crystal:hook".*/
+const HOME=56,ECHOLITH=2;
+const echoing=v=>!!v&&v.startsWith('rock:e');
+/*What each depth is like. The same for everyone, and it depends on the depth alone.*/
+const rockLeft=b=>b.reduce((a,v)=>a+(v&&hue(v)=='rock'?+kind(v)[1]:0),0),rocksIn=b=>b.filter(v=>v&&hue(v)=='rock').length;/*clears left, rocks left*/
+const ROCKS=['','Sandstone','Limestone','Granite','Basalt','Obsidian'];/*named by clears needed*/
+function depthInfo(d,n=8){if(d>=HOME)return homeInfo(d,n);if(d>=LIVE)return liveInfo(d,n);if(d>=DRIFT)return driftInfo(d,n);if(d>=ICE)return iceInfo(d,n);const band=Math.min(4,Math.floor((d-1)/5)),step=d-1-band*5,/*every 5 depths is a new stretch, until the ice*/
+ total=Math.round((band?Math.min(8,4+(step>>1)):2+step)*n*n/64),hard=band?Math.min(total,1+(step>>1)):total,list=Array(6).fill(0);
+ const mag=d<MOON?0:Math.min(total-hard,1+(step>>1));/*magmite takes the place of softer rock*/
+ list[band+1]=hard;for(let i=0;i<total-hard-mag;i++)list[band-i%band]++;/*the rest are softer kinds, mixed in*/
+ return{small:[1.6,1.4,1.2,1,.9][band],big:[.6,.75,.95,1.15,1.35][band],band,rocks:total,hits:band+1,list,mag,shiv:0,drift:0,creep:0,echo:0}}
+/*The ice world: more rock than the moon, but shiverite among it to crack it with.*/
+function iceInfo(d,n){const far=d>=ICE+5,step=Math.min(4,d-ICE-(far?5:0)),part=n*n/64;
+ const shiv=Math.round((2+(step>>1)+(far?1:0))*part),list=far?[0,0,0,1,3,2+(step+1>>1)]:[0,0,1,2,2,1+(step+1>>1)];
+ return{small:far?.9:1,big:far?1.35:1.25,band:far?6:5,rocks:shiv+list.reduce((a,b)=>a+b),hits:5,list,mag:0,shiv,drift:0,creep:0,echo:0}}
+/*The low-gravity world: fewer rocks than the ice, but nothing to crack them with except sand and the specials.*/
+function driftInfo(d,n){const far=d>=DRIFT+5,step=Math.min(4,d-DRIFT-(far?5:0)),part=n*n/64;
+ const drift=Math.round((far?2:1+(step>2))*part),list=far?[0,0,0,1+(step>>1),1,1+(step+1>>2)]:[0,0,1,1+(step>>1),1+(step>>2),0];
+ return{small:far?.9:1,big:far?1.35:1.25,band:far?8:7,rocks:drift+list.reduce((a,b)=>a+b),hits:5,list,mag:0,shiv:0,drift,creep:0,echo:0}}
+/*The living world: few rocks to start with, because it makes its own.*/
+function liveInfo(d,n){const far=d>=LIVE+5,step=Math.min(4,d-LIVE-(far?5:0)),part=n*n/64;
+ const creep=Math.round((far?2:1+(step>2))*part),list=far?[0,0,0,1+(step>>2),1,1+(step>>1>1)]:[0,0,1,1,1+(step>>1>0),0];
+ return{small:far?.9:1,big:far?1.35:1.25,band:far?10:9,rocks:creep+list.reduce((a,b)=>a+b),hits:5,list,mag:0,shiv:0,drift:0,creep,echo:0}}
+/*The company homeworld: echolith, and from the second half the materials of the other worlds come back, one at a time and then together.*/
+function homeInfo(d,n){const far=d>=HOME+5,step=Math.min(4,d-HOME-(far?5:0)),part=n*n/64,all=far&&step==4,back=i=>far&&(all||step==i)?1:0;
+ const echo=Math.round((far?2:1+(step>1))*part),list=far?[0,0,0,1,1,all?0:1]:[0,0,1,1+(step>2),1,step>0?1:0];
+ const mag=back(0),shiv=back(1),drift=back(2),creep=back(3);
+ return{small:far?.9:1,big:far?1.35:1.25,band:far?12:11,rocks:echo+mag+shiv+drift+creep+list.reduce((a,b)=>a+b),hits:5,list,mag,shiv,drift,creep,echo}}
+function odds(d){const f=depthInfo(d);return SHAPES.map(s=>s.w*(s.cells.length<4?f.small:s.cells.length>4?f.big:1))}
+function draw(d=1){const w=odds(d);let r=Math.random()*w.reduce((a,b)=>a+b);for(let i=0;i<w.length;i++)if((r-=w[i])<0)return i;return 0}
+/*the squares touching this one, corners too*/
+function near(k,n){const x=k%n,y=k/n|0,o=[];for(let Y=y-1;Y<=y+1;Y++)for(let X=x-1;X<=x+1;X++)if(X>=0&&Y>=0&&X<n&&Y<n&&(X!=x||Y!=y))o.push(Y*n+X);return o}
+/*A new floor: this depth's rocks, scattered so no line starts more than half full.*/
+function floor(d,n){const b=Array(n*n).fill(0),f=depthInfo(d,n),todo=[...Array(f.mag).fill('m'+MAGMITE),...f.list.flatMap((c,h)=>Array(c).fill('h'+h)),...Array(f.shiv).fill('s1'),...Array(f.drift).fill('d'+DRIFTITE),...Array(f.creep).fill('c1'),...Array(f.echo).fill('e'+ECHOLITH)];let tries=0;
+ while(todo.length&&tries++<4000){const k=Math.random()*n*n|0,x=k%n,y=k/n|0;let r=0,c=0;for(let j=0;j<n;j++){r+=!!b[y*n+j];c+=!!b[j*n+x]}
+  if(b[k]||r>=n/2-1||c>=n/2-1)continue;
+  /*on the ice, shiverite goes down first, apart from each other, and the rest lands beside it, so there is always something to crack*/
+  if(f.shiv&&d<DRIFT&&tries<3000){const s=near(k,n).filter(j=>shiver(b[j])),bare=j=>!near(j,n).some(q=>b[q]);
+   if(todo[todo.length-1]=='s1'?s.length:b.some((v,j)=>shiver(v)&&bare(j))?!s.some(bare):!s.length)continue}
+  b[k]='rock:'+todo.pop()}return b}
+function fits(b,n,s,x,y){if(x<0||y<0||x+s.W>n||y+s.H>n)return false;for(const[a,c]of s.cells)if(b[(y+c)*n+x+a])return false;return true}
+function spots(b,n,s){const o=[];for(let y=0;y<=n-s.H;y++)for(let x=0;x<=n-s.W;x++)if(fits(b,n,s,x,y))o.push([x,y]);return o}
+/*A hand item is {id, k, c}: shape number, special kind (or null), and which of its cells carries it.
+  A board cell is 0, or its colour, or "colour:kind".*/
+const KINDS=['coal','crystal','sand','mine'],MINES=11;/*mines join from this depth*/
+const kindsAt=d=>KINDS.slice(0,d<MINES?3:4);
+const kind=v=>v&&v.includes(':')?v.split(':')[1]:null,hue=v=>v.split(':')[0];
+function lay(b,n,it,x,y){const s=SHAPES[it.id],nb=b.slice();s.cells.forEach(([a,c],i)=>nb[(y+c)*n+x+a]=it.k&&it.c==i?s.fam+':'+it.k:s.fam);return nb}
+/*Clear full lines, set off any specials caught in them, and repeat while new lines form.*/
+function resolve(b,n,last=null){const waves=[];for(;;){
+  const gone=new Set();let lines=0;
+  for(let i=0;i<n;i++){let r=1,c=1;for(let j=0;j<n;j++){if(!b[i*n+j])r=0;if(!b[j*n+i])c=0}
+   if(r){lines++;for(let j=0;j<n;j++)gone.add(i*n+j)}if(c){lines++;for(let j=0;j<n;j++)gone.add(j*n+i)}}
+  if(!lines)return{b,waves,last};
+  let sand=false;const burnt=new Set(gone),blast=Array(n*n).fill(0),mines=[],coals=[],shards=[];/*burnt: touched by a line or coal, one hit however many times. blast: one more hit per mine, SHATTER more per shiverite*/
+  const echoes=[],done=new Set();
+  const fire=(t,k)=>{const x=k%n,y=k/n|0,[what,color]=t.split(':');
+   if(what=='coal'){coals.push(k);for(let j=0;j<n;j++)for(const q of[y*n+j,j*n+x])if(b[q]&&q!=k){gone.add(q);burnt.add(q)}}
+   if(what=='crystal')b.forEach((v,j)=>{if(v&&hue(v)==color)gone.add(j)});
+   if(what=='sand')sand=true;
+   if(what=='mine'){mines.push(k);for(const q of near(k,n))if(b[q]){gone.add(q);blast[q]++}}};
+  for(let wait=[0];wait.length;){wait=[];
+   for(const k of gone){if(done.has(k))continue;done.add(k);/*a Set also visits what is added while looping, so specials chain*/
+    if(echoing(b[k])){wait.push(k);continue}
+    if(shiver(b[k])){shards.push(k);for(const q of near(k,n))if(b[q]&&hue(b[q])=='rock'){gone.add(q);blast[q]+=SHATTER}}
+    if(hue(b[k])!='rock'&&kind(b[k])){last=kind(b[k])+(kind(b[k])=='crystal'?':'+hue(b[k]):'');fire(last,k)}}
+   if(last)for(const k of wait){echoes.push(k);fire(last,k)}}/*echoes go after the specials, and can set off more of them*/
+  /*rock loses hits instead of clearing, until its last*/
+  const cracked=[],left=k=>+kind(b[k])[1]-(burnt.has(k)?1:0)-blast[k];let broke=0;
+  for(const k of gone)if(hue(b[k])=='rock'){if(left(k)>0)cracked.push(k);else broke++}
+  for(const k of cracked)gone.delete(k);
+  let after=b.map((v,k)=>gone.has(k)?0:v);for(const k of cracked)after[k]=worn(b[k],left(k));const moves=[];
+  const up=after.some(drifty),floats=cracked.concat([...gone]).filter(k=>drifty(b[k])).length;
+  if(sand){const f=Array(n*n).fill(0),dir=up?-1:1;for(let x=0;x<n;x++){let to=up?0:n-1;for(let i=0;i<n;i++){const y=up?i:n-1-i,v=after[y*n+x];if(v&&hue(v)=='rock'){f[y*n+x]=v;to=y-dir}/*rock stays put; blocks land on it, or under it when they fall up*/else if(v){f[to*n+x]=v;if(to!=y)moves.push([to*n+x,to-y]);to-=dir}}}after=f}
+  waves.push({before:b,after,gone,cracked,broke,mines,coals,shards,echoes,floats,lines,moves});b=after}}
+const play1=(b,n,it,x,y,last)=>resolve(lay(b,n,it,x,y),n,last);
+/*Find an order and placement for every piece, playing out every special exactly as the game will. Null if none found.*/
+function solve(b,n,hand,last,left={n:15000}){if(!hand.length)return[];const seen=new Set();
+ for(let i=0;i<hand.length;i++){const it=hand[i],key=it.id+(it.k||'')+it.c;if(seen.has(key))continue;seen.add(key);
+  for(const[x,y]of spots(b,n,SHAPES[it.id])){if(left.n--<=0)return null;const p=play1(b,n,it,x,y,last),r=solve(p.b,n,hand.filter((_,j)=>j!=i),p.last,left);if(r)return[{it,x,y},...r]}}
+ return null}
+/*Draw three at random, with any earned specials on them; if they can't all fit, draw again.*/
+function make(k,d){const id=draw(d);return{id,k:k||null,c:k?Math.random()*SHAPES[id].cells.length|0:0}}
+function deal(b,n,earned=[],d=1,last=null){for(let t=0;t<60;t++){const hand=[0,1,2].map(i=>make(earned[i],d)),way=solve(b,n,hand,last);if(way)return{hand,way}}
+ let c=b;const way=[];while(way.length<3){const it=make(earned[way.length],d),p=spots(c,n,SHAPES[it.id]);if(!p.length)continue;const[x,y]=p[Math.random()*p.length|0];way.push({it,x,y});({b:c,last}=play1(c,n,it,x,y,last))}
+ return{hand:way.map(w=>w.it),way}}
+/*END RULES*/
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),FAM=['dot','line','square','corner','hook','bump'];
+const LAND={earth:{dot:'#eee5d3',line:'#68a6b3',square:'#f4c75e',corner:'#e2825f',hook:'#a7be79',bump:'#c78291'},moon:{dot:'#efe2db',line:'#a37cca',square:'#ffd665',corner:'#f78e5f',hook:'#c4586d',bump:'#ef8fad'},ice:{dot:'#ecf4fa',line:'#58acdf',square:'#a1e5e5',corner:'#7789d9',hook:'#63b5a6',bump:'#cdb8f5'},low:{dot:'#f1e0ef',line:'#8b97eb',square:'#ffd3a9',corner:'#f495a7',hook:'#6fbcc7',bump:'#d085e5'},live:{dot:'#f4ecca',line:'#59afa9',square:'#f7d976',corner:'#e58b5e',hook:'#b0d979',bump:'#ec98c5'},home:{dot:'#f2f1f7',line:'#64d3c7',square:'#ffdd9e',corner:'#e8946d',hook:'#8295ca',bump:'#bb80aa'}};
+const light=f=>LAND[document.documentElement.dataset.world||'earth'][f];/*the light shade of a block here*/
+const EARTH=15,MOONEND=25,ICEEND=35,DRIFTEND=45,LIVEEND=55,HOMEEND=65;/*the story leaves each world after this depth*/
+const LEAVING={find:EARTH,cold:MOONEND,report:MOONEND,keep:MOONEND,gate:ICEEND,unplug:ICEEND,door:DRIFTEND,shut:DRIFTEND,heart:LIVEEND,pull:LIVEEND,call:LIVEEND,core:HOMEEND,company:HOMEEND,escape:HOMEEND,home:HOMEEND,fin:HOMEEND};/*these open on the next depth, but still belong to the world you just finished*/
+const leaving=()=>!S.peek&&LEAVING[S.scene];
+/*scenes that open on reaching a depth, and small lines in between*/
+const BEATS={6:'hum',11:'wall',15:'light',16:'find',21:'shift',26:'cold',31:'frozen',36:'gate',41:'hut',46:'door',51:'copy',56:'heart',61:'file',66:'core'};
+const WHISPER={4:'Far below, something ticks.',5:'The ticking is slower than a clock.',7:'The hum has a beat to it.',8:'Your tools lean toward the floor.',9:'There is light in the rock. It is not lava.',10:'The beat is getting faster.',12:'The smooth wall follows you down.',13:'Your compass spins, then points down.',14:'The humming has stopped. That is worse.',15:'Light is coming through the floor.',
+ 17:'Your quota went up.',18:'The company thanks the volcano for its patience.',19:'Heat is not a reason to stop.',20:'Someone cut this rock before you.',22:'Old tool marks. They are not yours.',23:'The lava bends around something below.',24:'Something down here is not humming.',25:'One layer left. The rock is cold.',
+ 27:'Your breath freezes and falls. You are asked to pick it up.',28:'The ice creaks in the same place every night.',29:'There is a glove in the ice. It is not empty.',30:'Your lamp is lighting up faces.',32:'The company has raised the temperature by one degree. Morale was the reason.',33:'The hum is back. You feel it in your teeth.',34:'The ice glows at the edges. It is not the lamp.',35:'One layer left. It is warm.',
+ 37:'Your lunch is on the ceiling.',38:'The company has billed you for the rope.',39:'Something large went past overhead. It had windows.',40:'Everything the company lost ends up here.',42:'You find a helmet with your size in it.',43:'The dust is falling up faster now.',44:'You can hear wind. There is no air here.',45:'One layer left. It smells like rain.',
+ 47:'The ground is warm. It moves away from your boots.',48:'The company asks that you stop petting the walls.',49:'You drop your cup. The floor hands it back.',50:'Something is practicing your footsteps.',52:'The copies stop when you stop.',53:'There is a heartbeat. It is not yours.',54:'The walls lean in to listen.',55:'One layer left. The ground is holding its breath.',
+ 57:'The rock says your name back to you. It gets it slightly wrong.',58:'The elevator music goes all the way down.',59:'You pass a door marked Earth. It is a cupboard.',60:'Every floor has the same plant.',62:'You hear your own pick, a little early.',63:'There are archways down here, stacked like chairs.',64:'The music has stopped. The hum has not.',65:'One layer left. It knows you are coming.'};
+const KEY='fair-block-puzzle-1',HELP='Break all the rock. Fill a row or column through it to crack it.',HELPM='Break all the rock. Cracked magmite heals if you leave it for 2 sets.',HELPI='Break all the rock. Shiverite shatters and cracks every rock touching it.',HELPD='Break all the rock. While driftite is here, sand makes blocks fall up.',HELPC='Break all the rock. Creepstone wants the square with the sprout. A block slows it down.',HELPE='Break all the rock. Echolith repeats the special shown on it.',HELP1='Drag a piece up onto the board. Fill a row or column through the rock to break it.',help=()=>S.depth==1&&!S.score&&(S.top||1)<2?HELP1:S.b.some(echoing)?HELPE:S.b.some(creepy)?HELPC:S.b.some(drifty)?HELPD:S.b.some(shiver)?HELPI:S.b.some(magmite)?HELPM:HELP;
+let S,sel=-1,cur=[0,0],drag=null,timer=0,hist=[];
+let T=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}mark()};
+/*A code for where you are: depth, score at its top, the five story choices, the endings found, and a check letter against typos.
+  Safari can clear a page's saves when it closes, so there the code is also kept in the page's address, which Safari does remember.*/
+const PICKS=()=>Object.entries(LEAN).map(([q,o])=>[q,Object.keys(o)]),SAFARI=/^Apple/.test(navigator.vendor||'');
+const tick=s=>([...s].reduce((a,c)=>(a*31+c.charCodeAt(0))%1296,7)).toString(36).padStart(2,'0');
+function code(){const s=`dig-${S.depth}-${S.floor.score.toString(36)}-${PICKS().map(([q,o])=>o.indexOf(S[q])+1).join('')}${ENDS.reduce((a,e,i)=>a+(S.ends?.[e]?1<<i:0),0)}`;return s+'-'+tick(s)}
+function decode(t){t=(t||'').trim().toLowerCase().replace(/^#/,'');const m=/^(dig-(\d{1,3})-([0-9a-z]{1,8})-(\d{5})([0-7]))-([0-9a-z]{2})$/.exec(t);if(!m||tick(m[1])!=m[6]||+m[2]<1)return null;
+ const o={depth:+m[2],score:parseInt(m[3],36),ends:{}};PICKS().forEach(([q,k],i)=>{o[q]=k[m[4][i]-1]});ENDS.forEach((e,i)=>{if(m[5]>>i&1)o.ends[e]=1});return o}
+function mark(){if(!S?.floor)return;const c=code();$('mine-code').textContent=c;if(SAFARI&&(S.depth>1||decode(location.hash))&&location.hash!='#'+c)try{location.replace('#'+c)}catch(e){}}
+/*Go to a code's depth. A story card with a choice that wasn't made yet opens again.*/
+const ASK={16:'choice',26:'relic',31:'miner',56:'heart',61:'file'};
+function jumpTo(o){clearInterval(timer);clearTimeout(T);if(S.b)commit();const{depth,...rest}=o;Object.assign(S,{v:13,n:8,last:null,over:false,earned:[],streak:0,test:false,used:false,peek:false,scene:null},rest);sel=-1;arrive(depth);S.scene=ASK[depth]&&!S[ASK[depth]]?BEATS[depth]:null;grid();look();say(`Welcome back to depth ${depth}. `+help());paint();story();save()}
+const slot=()=>'depths'+S.n+(S.used?'auto':''),bestKey=()=>S.best[slot()]||0,commit=()=>{if(!S.test)S.best[slot()]=Math.max(bestKey(),S.score)};
+function newHand(add=S.auto){const e=S.earned.splice(0,add?2:3);if(add){const K=kindsAt(S.depth);e.push(K[S.turn++%K.length]);S.used=true}const d=deal(S.b,S.n,e,S.depth,S.last);S.hand=d.hand;S.way=d.way;S.start=S.b.slice();S.startLast=S.last;hist=[]}
+function fresh(n=S.n){clearInterval(timer);commit();Object.assign(S,{v:13,last:null,n:8,scene:null,score:0,over:false,earned:[],streak:0,test:false,used:false});sel=-1;arrive(+$('from').value||1);grid();say(help());paint();save()}
+function arrive(d){Object.assign(S,{depth:d,over:false,b:floor(d,S.n)});S.bud=sprout(S.b,S.n);S.floor={b:S.b.slice(),last:S.last,score:S.score,earned:S.earned.slice()};newHand()}
+$('retry').onclick=()=>{clearInterval(timer);commit();Object.assign(S,{b:S.floor.b.slice(),score:S.floor.score,last:S.floor.last||null,earned:S.floor.earned.slice(),streak:0,over:false});S.bud=sprout(S.b,S.n);sel=-1;newHand();say('Same rocks, new pieces. Good luck.');paint();save()};
+const say=t=>$('msg').textContent=t;
+function grid(){$('board').style.gridTemplate=`repeat(${S.n},minmax(0,1fr))/repeat(${S.n},minmax(0,1fr))`;$('board').innerHTML='<div><i></i></div>'.repeat(S.n*S.n)}
+const color=id=>SHAPES[id].fam,dye=(el,f)=>{el.style.setProperty('--c',f?`var(--${f})`:'')};
+const it_=(it,i)=>it.k&&it.c==i?' '+it.k:'';
+function pieceHTML(it,small){const s=SHAPES[it.id],q=`calc(var(--u)*${small?8:14})`;return`<span class="piece${small?' sm':''}" style="--c:var(--${s.fam});--c8:var(--${s.fam}8);grid-template:repeat(${s.H},${q})/repeat(${s.W},${q})">${s.cells.map(([x,y],i)=>`<span class="tile${it_(it,i)}" style="grid-area:${y+1}/${x+1}"></span>`).join('')}</span>`}
+let heard=null;/*what echolith shows, which waits for the animation too*/
+let bud=null,crept=false;/*the sprout on show, which waits for the animation*/
+function cells(b){[...$('board').children].forEach((d,k)=>{const v=b[k];d.className=v?'on '+(kind(v)||'')+(hue(v)=='rock'?' rk':''):'';if(v&&hue(v)=='rock')d.dataset.h=kind(v)[1];dye(d,v&&hue(v)!='rock'?hue(v):0)});if(heard)b.forEach((v,k)=>{if(!echoing(v))return;const[t,c]=heard.split(':'),d=$('board').children[k];d.classList.add(t);if(c){d.classList.add('tint');d.style.setProperty('--l',light(c))}});if(bud&&canGrow(b,S.n,bud.k)){const d=$('board').children[bud.k],p=grip(bud);d.classList.add('bud',...b[bud.k]?['vine','v'+p]:p>1?['ripe']:[]);const j=sides(bud.k,S.n).find(j=>creepy(b[j]))-bud.k;d.style.setProperty('--r',(j==-1?0:j==1?180:j<0?90:270)+'deg')}}
+function paint(){clearTimeout(T);bud=S.bud;heard=S.last;ui();cells(S.b)}
+function ui(){S.top=Math.max(S.top||1,S.depth||1);document.querySelectorAll('[data-from]').forEach(e=>e.hidden=!S.tools&&S.top<e.dataset.from);$('score').textContent=S.score.toLocaleString();$('best').textContent=(S.test?bestKey():Math.max(bestKey(),S.score)).toLocaleString();
+ $('tray').innerHTML=S.hand.map((it,i)=>!it?'<span></span>':`<button data-i="${i}" class="${sel==i?'sel ':''}${spots(S.b,S.n,SHAPES[it.id]).length?'':'nofit'}" aria-pressed="${sel==i}" aria-label="${SHAPES[it.id].fam} piece, ${SHAPES[it.id].cells.length} blocks${it.k?', with '+it.k:''}">${pieceHTML(it,1)}</button>`).join('');
+ $('next').innerHTML=S.earned.slice(0,3).map(k=>`<i class="${k}"></i>`).join('');$('next').ariaLabel=S.earned.length?'Earned for your next set: '+S.earned.join(', '):'';
+ $('undo').disabled=!hist.length;$('show').hidden=$('retry').hidden=!S.over;
+ const out=leaving(),D=out||S.depth,/*don't give the archways away*/moon=D>EARTH,ice=D>MOONEND,low=D>ICEEND,live=D>DRIFTEND,head=D>LIVEEND,last=head?HOMEEND:live?LIVEEND:low?DRIFTEND:ice?ICEEND:moon?MOONEND:EARTH;$('lift').className=!out&&S.b.some(drifty)?'on':'';$('world').textContent=head?'Head office':live?'Living world':low?'Low gravity':ice?'Ice world':moon?'Volcanic moon':'Earth';$('dname').textContent='Depth '+D+(D>last?'':' of '+last);$('game').dataset.sky=head?D>60?'home2':'home1':live?D>50?'live2':'live1':low?D>40?'low2':'low1':ice?D>30?'ice2':'ice1':moon?D>20?'moon2':'moon1':'earth'+(1+Math.floor((D-1)/5));document.documentElement.dataset.world=$('game').dataset.sky.slice(0,-1);land();
+ /*the glow rises and beats faster at every depth, and from 11 the seams climb the walls*/
+ const G=$('game').style;$('glow').className=moon||D<6?'':'on';$('seam').className=moon||D<11?'':'on';G.setProperty('--gy',D<11?26-2*(D-6):8-2*(D-11));G.setProperty('--cut',Math.max(0,150-37*(D-11)));G.setProperty('--beat',(1.8-.13*(D-6)).toFixed(2)+'s');const left=out?0:rocksIn(S.b);$('dline').textContent=`${left} ${left==1?'rock':'rocks'} left`;$('bar').firstElementChild.style.width=100*(out?1:Math.max(0,1-rockLeft(S.b)/(rockLeft(S.floor.b)||1)))+'%';
+ const f=depthInfo(S.depth,S.n),w=odds(S.depth),t=w.reduce((a,b)=>a+b),pc=g=>Math.round(100*w.reduce((a,v,i)=>a+(g(SHAPES[i].cells.length)?v:0),0)/t);
+ $('info').textContent=`Depth ${S.depth}, the same for everyone: ${pc(c=>c<4)}% small pieces, ${pc(c=>c==4)}% medium, ${pc(c=>c>4)}% large. Rocks: ${[...f.list.map((c,h)=>c?c+' '+ROCKS[h].toLowerCase():''),f.mag?f.mag+' magmite':'',f.shiv?f.shiv+' shiverite':'',f.drift?f.drift+' driftite':'',f.creep?f.creep+' creepstone':'',f.echo?f.echo+' echolith':''].filter(Boolean).join(', ')}.`}
+/*show each wave: blocks pop, the rest drop, then the next wave*/
+function animate(waves,dug,healed=[],grew=-1,i=0){clearTimeout(T);if(i>=waves.length){if(dug&&S.scene=='find')return collapse();if(dug&&leaving())return cells(Array(S.n*S.n).fill(0));bud=S.bud;heard=S.last;cells(S.b);if(grew>=0)$('board').children[grew].classList.add('grown');if(crept&&bud&&S.b[bud.k]&&grip(bud)&&grew<0)$('board').children[bud.k].classList.add('crawl');crept=false;for(const k of healed)$('board').children[k].classList.add('heal');if(dug){const B=$('board');B.classList.remove('dig');void B.offsetWidth;B.classList.add('dig')}return}/*leave the tray alone: a piece may be mid-drag*/const w=waves[i],ch=$('board').children;cells(w.before);for(const k of w.gone)ch[k].classList.add('pop');for(const k of w.cracked)ch[k].classList.add('crack');for(const k of w.mines)ch[k].classList.add('boom');for(const k of w.shards)ch[k].classList.add('shat');for(const k of w.echoes)ch[k].classList.add('ring');for(const k of w.coals)for(let j=0;j<S.n;j++){ch[(k/S.n|0)*S.n+j].classList.add('flame');ch[j*S.n+k%S.n].classList.add('flame')}
+ T=setTimeout(()=>{cells(w.after);for(const[k,d]of w.moves){ch[k].style.setProperty('--d',d);ch[k].classList.add('drop')}T=setTimeout(()=>animate(waves,dug,healed,grew,i+1),w.moves.length?380:0)},300)}
+/*Earth's last rock: the empty floor shakes, light comes up through it from the bottom, then the archway*/
+function collapse(){cells(Array(S.n*S.n).fill(0));[...$('board').children].forEach((d,k)=>d.style.setProperty('--w',(.25+(S.n-1-(k/S.n|0))*.13+Math.abs(k%S.n-3.5)*.03).toFixed(2)+'s'));$('game').classList.add('fall');T=setTimeout(()=>{flash();story()},1900)}
+const flash=()=>{const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')};
+function preview(it,x,y,showBad){clearTimeout(T);cells(S.b);const s=SHAPES[it.id],ok=fits(S.b,S.n,s,x,y);if(!ok&&!showBad)return;
+ const ch=$('board').children;s.cells.forEach(([a,c],i)=>{const X=x+a,Y=y+c;if(X>=S.n||Y>=S.n||X<0||Y<0)return;const d=ch[Y*S.n+X];d.classList.add(ok?'pre':'bad');if(ok){dye(d,color(it.id));if(it_(it,i))d.classList.add(it.k)}});
+ if(!ok)return;const r=play1(S.b,S.n,it,x,y,S.last),w=r.waves[0];if(!w)return;for(const k of[...w.gone,...w.cracked])ch[k].classList.add('hit');
+ if(r.waves.some(w=>w.moves.length))r.b.forEach((v,k)=>{if(v&&hue(v)!='rock'&&v!=w.before[k]){ch[k].classList.add('land');ch[k].style.setProperty('--l',light(hue(v)))}})}
+function earn(k){S.earned.push(k);return k}
+function place(i,x,y){const it=S.hand[i],s=SHAPES[it.id];if(!fits(S.b,S.n,s,x,y))return false;
+ hist.push(JSON.stringify({b:S.b,hand:S.hand,score:S.score,earned:S.earned,streak:S.streak,last:S.last||null}));
+ const floated=S.b.some(drifty),{b,waves,last}=play1(S.b,S.n,it,x,y,S.last),lines=waves.reduce((a,w)=>a+w.lines,0);S.b=b;S.last=last;S.hand=S.hand.map((h,j)=>j==i?null:h);
+ let gain=s.cells.length;waves.forEach((w,j)=>gain+=(10*w.lines*(w.lines+1)/2+w.gone.size+10*w.broke)*(j+1));S.score+=gain;sel=-1;
+ const got=[],first=waves[0]?.lines||0;if(first==2)got.push(earn('coal'));if(first>2)got.push(earn('crystal'));
+ if(S.depth>=MINES&&waves.reduce((a,w)=>a+w.broke+w.cracked.length,0)>1)got.push(earn('mine'));
+ S.streak=first?S.streak+1:0;if(S.streak==2){got.push(earn('sand'));S.streak=0}
+ if(waves.some(w=>w.floats)&&!got.includes('sand'))got.push(earn('sand'));/*driftite pays in sand, one for each piece that hits it*/
+ const settled=floated&&!S.b.some(drifty);
+ say(first?`${waves.some(w=>w.echoes.length)?'Echo!':waves.some(w=>w.shards.length)?'Shattered!':`${lines} ${lines>1?'lines':'line'} cleared,`} +${gain}.${waves.length>1?` Chain of ${waves.length}!`:''}${settled?' Gravity is back.':''}${got.length?` You earned ${got.join(' and ')}.`:''}`:help());
+ const dug=!rocksIn(S.b);
+ let healed=[],grew=-1;
+ if(dug){S.score+=50*S.depth;commit();arrive(S.depth+1);const d=S.depth;S.scene=BEATS[d]||null;
+  say(d==EARTH+1?'The floor is moving.':`Depth ${d}! `+(d==MINES?'Granite takes 3 clears. Mines start here too.':d%5==1&&d<22?`${ROCKS[depthInfo(d).hits]} starts here. It takes ${depthInfo(d).hits} clears.`:WHISPER[d]||'You broke through.'))}
+ else if(S.hand.every(h=>!h)){commit();({b:S.b,healed}=heal(S.b));const was=S.bud,ate=was&&S.b[was.k],stopped=was&&S.b.some(creepy)&&!canGrow(S.b,S.n,was.k);({b:S.b,bud:S.bud,grew}=creep(S.b,S.n,was));crept=true;const held=!stopped&&grew<0&&was&&S.bud&&S.b[S.bud.k]?grip(S.bud):0;newHand();const more=grew>=0?ate?'Creepstone swallowed a block. It takes 2 clears.':'The creepstone grew.':stopped?'You stopped the sprout.':held==VINE-1?'The vine has nearly swallowed that block.':held?'That block is slowing the vine down.':'';if(more)say((first?`+${gain}. `:'')+more+(got.length?` You earned ${got.join(' and ')}.`:''));if(healed.length)say((first?`+${gain}. `:'')+(healed.length>1?`${healed.length} magmite healed.`:'Magmite healed.')+(got.length?` You earned ${got.join(' and ')}.`:' Keep hitting it.'))}
+ S.over=!S.hand.some(h=>h&&spots(S.b,S.n,SHAPES[h.id]).length);
+ if(S.over)say('No room left, but there was a way to fit all three.');
+ ui();animate(waves,dug,healed,grew);if(S.scene){$('play').inert=true;if(S.scene!='find')setTimeout(story,900+400*waves.length)}save();return true}
+document.querySelectorAll('#kinds button').forEach(b=>b.onclick=()=>{clearInterval(timer);commit();S.test=true;S.over=false;sel=-1;S.earned.unshift(b.dataset.k);newHand(false);say(`Here's a new set with ${b.dataset.k} in it.`);paint();save();scrollTo({top:0,behavior:'smooth'})});
+$('undo').onclick=()=>{if(!hist.length)return;clearInterval(timer);Object.assign(S,JSON.parse(hist.pop()));S.over=false;sel=-1;say(help());paint();save()};
+let sure=0;const calm=()=>{clearTimeout(sure);sure=0;$('new').textContent='New game'};
+$('new').onclick=()=>{if(S.depth>1&&!sure){$('new').textContent='Start over?';sure=setTimeout(calm,3500);return}calm();fresh()};/*a second tap, so one stray tap can't end a long game*/
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(code());$('copy').textContent='Copied'}catch(e){getSelection().selectAllChildren($('mine-code'));$('copy').textContent='Now copy it'}setTimeout(()=>$('copy').textContent='Copy code',2000)};
+$('back').onsubmit=e=>{e.preventDefault();const o=decode($('code').value);$('told').textContent=o?'':"That code doesn't look right. Check it and try again.";if(!o)return;$('code').value='';$('code').blur();jumpTo(o);size();scrollTo({top:0,behavior:'smooth'})};
+if(SAFARI)$('why').textContent='Your game saves itself, but Safari can forget it when it closes. Copy this code before you stop for the day. It brings you back to the start of your depth, with your score and story choices.';
+$('show').onclick=()=>{clearInterval(timer);clearTimeout(T);let b=S.start.slice(),last=S.startLast||null,k=0;const ch=$('board').children;cells(b);say('This is the board when those three pieces were dealt.');
+ timer=setInterval(()=>{const w=S.way[k],s=SHAPES[w.it.id];cells(lay(b,S.n,w.it,w.x,w.y));for(const[a,c]of s.cells){const d=ch[(w.y+c)*S.n+w.x+a];d.classList.add('num');d.dataset.n=k+1}
+  say(`Piece ${k+1} of 3 goes here.`);({b,last}=play1(b,S.n,w.it,w.x,w.y,last));if(++k>2)clearInterval(timer)},1300)};
+/*dragging*/
+function spot(e){const r=$('board').getBoundingClientRect(),st=r.width/S.n;return[Math.round((drag.gx-r.left)/st),Math.round((drag.gy-r.top)/st)]}
+function move(e){if(!drag||e.pointerId!=drag.pid)return;if(e.pointerType=='mouse'&&!e.buttons)return drop();if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;drag.on=true;sel=-1;try{$('tray').setPointerCapture(e.pointerId)}catch(_){}drag.el.classList.add('held');drag.el.classList.remove('sel');
+  const g=document.createElement('div');g.id='ghost';g.innerHTML=pieceHTML(drag.it);document.body.append(g);drag.g=g}
+ const s=SHAPES[drag.it.id];drag.gx=e.clientX-s.W*drag.st/2;drag.gy=e.clientY-(e.pointerType=='mouse'?s.H*drag.st/2:s.H*drag.st+44);
+ drag.g.style.transform=`translate(${drag.gx}px,${drag.gy}px)`;preview(drag.it,...spot())}
+function drop(){const d=drag;drag=null;if(d?.g){d.g.remove();paint()}}
+function end(e){if(!drag||e.pointerId!=drag.pid)return;const d=drag;if(!d.on){drag=null;if(e.type=='pointerup'){tapAt=performance.now();pick(d.i)}return}
+ const p=spot();drag=null;d.g.remove();tapAt=performance.now();if(e.type=='pointercancel'||!place(d.i,...p))paint()}
+let tapAt=-1e4;
+$('tray').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||S.over||e.button||!e.isPrimary)return;drop();/*never let an unfinished drag block a new one*/const i=+b.dataset.i;
+ drag={i,it:S.hand[i],el:b,pid:e.pointerId,x:e.clientX,y:e.clientY,st:$('board').getBoundingClientRect().width/S.n}});
+addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);addEventListener('blur',drop);$('tray').addEventListener('contextmenu',e=>e.preventDefault());
+/*tap or keyboard*/
+function pick(i,key){if(S.over||!S.hand[i])return;sel=sel==i?-1:i;ui();
+ if(sel>=0){say('Now tap the board where the top left of the piece should go.');if(key){cur=spots(S.b,S.n,SHAPES[S.hand[sel].id])[0]||[0,0];$('board').focus();preview(S.hand[sel],...cur,true)}}}
+$('tray').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&performance.now()-tapAt>500)pick(+b.dataset.i,!e.detail)});
+$('tray').addEventListener('touchmove',e=>{if(drag&&e.cancelable)e.preventDefault()},{passive:false});
+addEventListener('dragstart',e=>e.preventDefault());
+$('board').addEventListener('click',e=>{if(sel<0||S.over)return;const k=[...$('board').children].indexOf(e.target.closest('#board>div'));if(k<0)return;const x=k%S.n,y=k/S.n|0;
+ if(!place(sel,x,y)){preview(S.hand[sel],x,y,true);say("It doesn't fit there. Try another spot.")}});
+$('board').addEventListener('keydown',e=>{if(sel<0)return;const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],s=SHAPES[S.hand[sel].id];
+ if(m){e.preventDefault();cur=[Math.min(S.n-s.W,Math.max(0,cur[0]+m[0])),Math.min(S.n-s.H,Math.max(0,cur[1]+m[1]))];preview(S.hand[sel],...cur,true)}
+ else if(e.key=='Enter'||e.key==' '){e.preventDefault();if(place(sel,...cur))$('tray').querySelector('button')?.focus()}
+ else if(e.key=='Escape'){sel=-1;paint()}});
+/*the story: each beat is a picture, words and choices*/
+const SHIP='The miner sits on a steel bench on a ship, beside sleeping pods. A tall alien reads paperwork and ignores him.',STORY={
+ hum:{img:'hum',alt:'The miner looks at a thin line of teal light running down the rock wall',by:'Earth, depth 6',h:'The rock is humming.',p:'It stops when you stop digging. It starts again when you do.',go:[['Keep digging','dig']]},
+ wall:{img:'wall',alt:'The miner stands at a smooth teal wall behind the granite, with a dropped pickaxe beside it',by:'Earth, depth 11',h:'Your pick leaves no mark.',p:'Behind the granite is a wall as smooth as glass. It is warm. It goes down further than your rope.',go:[['Follow it down','dig']]},
+ light:{img:'light',alt:'Light shines up through cracks in the floor around the miner',by:'Earth, depth 15',h:'You can see without your lamp.',p:'The light comes up through the floor. There is one layer of rock left between you and it.',go:[['Dig','dig']]},
+ find:{img:'find',alt:'Deep underground, the miner stands before a tall glowing archway',by:'Earth, the very bottom',h:'This is not rock.',p:'You broke through into a room nobody dug. The machine inside is already on.',go:[['Touch it','ship']]},
+ ship:{img:'ship',alt:SHIP,by:'Company extraction',h:'You have been acquired.',p:'Your planet was not consulted. Transport costs will be taken from your pay. Your shift began four minutes ago.',go:[['Pick up the drill','drill'],['Ask who is in the pods','pods']]},
+ drill:{img:'ship',alt:SHIP,by:'Company extraction',h:'Noted.',p:'Your quota is posted by the door. You are already behind it. First site: a volcanic moon.',go:[['Continue','moon']]},
+ pods:{img:'ship',alt:SHIP,by:'Company extraction',h:'Previous hires.',p:'Some are between shifts. Some are not. Questions are unpaid time. First site: a volcanic moon.',go:[['Continue','moon']]},
+ moon:{img:'moontop',alt:'The miner on a dark moon beside a company drill rig, a volcano behind and Earth small in the sky',by:'Company site 1',h:'Volcanic moon',p:'The new rock is magmite. Crack it and keep at it, because it heals when it is left alone. You do not. Please plan around this.',go:[['Start digging','dig']]},
+ shift:{img:'ship',alt:SHIP,by:'End of shift',h:'You have been reviewed.',p:'',go:[['Back to work','dig']]},
+ cold:{img:'cold',alt:'The miner stands before a dark, cracked archway between two streams of lava. A loose piece glows faintly on the floor',by:'Volcanic moon, the very bottom',h:'You know this machine.',p:'It is the one from Earth, or its twin. This one is switched off. A loose piece on the floor is still warm.',go:[['Report it','report'],['Pocket the piece','keep']]},
+ report:{img:'ship',alt:SHIP,by:'Company extraction',h:'Thank you for your report.',p:'The object is company property. So was the time you spent looking at it. Next site: an ice world.',go:[['Continue','ice']]},
+ keep:{img:'cold2',alt:'The miner stands before the dark archway',by:'Volcanic moon, the very bottom',h:'It hums in your pocket.',p:'Very quietly, and only when you face one part of the sky. You do not mention it. Next site: an ice world.',go:[['Continue','ice']]},
+ ice:{img:'icetop',alt:'The miner on a snowy world under green and violet lights, beside an iced-over company drill rig',by:'Company site 2',h:'Ice world',p:'The new rock is shiverite. One hit and it shatters, and cracks every rock it touches on the way out. Use it on the hard rock. Coats are available to rent.',go:[['Start digging','dig']]},
+ frozen:{img:'frozen',alt:'The miner looks up at a block of ice with three miners frozen inside, tools and helmets still on',by:'Ice world, depth 31',h:'The last shift is still here.',p:'Three of them, standing up. The company has them marked as on break. There is time to dig out one.',go:[['Free one','free'],['Leave them','leave']]},
+ free:{img:'thaw',alt:'One of the frozen miners stands free in front of a hole in the ice, pale with frost. Two are still inside',by:'Ice world, depth 31',h:'One of them coughs.',p:'They lean on you all the way back up. They do not say which world they are from. The company bills you for the ice.',go:[['Keep digging','dig']]},
+ leave:{img:'frozen',alt:'Three miners frozen in a block of ice',by:'Ice world, depth 31',h:'You keep walking.',p:'Three helmets shine back at your lamp until the tunnel bends. The company thanks you for your focus.',go:[['Keep digging','dig']]},
+ gate:{img:'icegate',alt:'The miner stands before a glowing archway sealed in a block of ice. The ice is starting to crack',by:'Ice world, the very bottom',h:'This one is awake.',p:'',go:[['Step closer','unplug']]},
+ unplug:{img:'ship',alt:SHIP,by:'Company extraction',h:'That was not your exit.',p:'It has been unplugged for your safety and our schedule. Next site: a world with very little gravity.',go:[['Continue','drift']]},
+ drift:{img:'lowtop',alt:'The miner floats on a rope above a violet world of drifting islands, beside a company drill rig held down by chains',by:'Company site 3',h:'Low-gravity world',p:'The new rock is driftite. While any of it is on the board, sand makes everything fall up. Each piece that hits it earns you a sand. If you float away, your shift continues.',go:[['Start digging','dig']]},
+ hut:{img:'hut',alt:'The hut from the mine on Earth drifts past in the sky with its lamp still on, trailing dirt. The miner watches from below',by:'Low-gravity world, depth 41',h:'That is your hut.',p:'It drifts past with the lamp still on. The company has been back to Earth. Nobody mentioned it.',go:[['Keep digging','dig']]},
+ door:{img:'door',alt:'An archway hangs upside down from the roof of a cave. Through it is a blue sky with clouds and the hills of Earth. The miner looks up at it',by:'Low-gravity world, the very bottom',h:'You can see home.',p:'',go:[['Let go of the rope','shut']]},
+ shut:{img:'ship',alt:SHIP,by:'Company extraction',h:'You were almost missed.',p:'',go:[['Continue','live']]},
+ live:{img:'livetop',alt:'The miner on a green world with giant mushrooms. A hill behind has a sleeping face, and vines are climbing the company drill rig',by:'Company site 4',h:'Living world',p:'The new rock is creepstone. It breaks in one hit, but it grows. A sprout shows where it will go next, and a block there only slows it down. Break the stone beside the sprout to stop it. Please do not name anything.',go:[['Start digging','dig']]},
+ copy:{img:'copy',alt:'The miner meets a copy made of mossy stone, with the same helmet and beard and one yellow eye. Two more stand behind it',by:'Living world, depth 51',h:'It made one of you.',p:'Same helmet, same beard, same tired knees. It copies whatever you do. It is already ahead of quota.',go:[['Wave at it','wave'],['Keep digging','dig']]},
+ wave:{img:'copy2',alt:'The stone copy has its arm up, waving back',by:'Living world, depth 51',h:'It waves back.',p:'So does the wall behind it. So does the hill. Nobody has waved at you since Earth.',go:[['Keep digging','dig']]},
+ heart:{img:'heart',alt:'A huge glowing heart in a cave of roots, with an archway stuck in it like a splinter. The miner stands below',by:'Living world, the very bottom',h:'The ground has a heart.',p:'The machine is stuck in it like a splinter. The company wants the machine. The ground just wants it out.',go:[['Pull it out gently','pull'],['Call the company','call']]},
+ pull:{img:'heart2',alt:'The heart glows brighter with the archway gone. The miner stands below with a sprout growing on the helmet',by:'Living world, the very bottom',h:'It stops hurting.',p:'It takes you all night. The ground closes over the hole and lets you go. There is a sprout on your helmet. Next site: head office.',go:[['Continue','office']]},
+ call:{img:'ship',alt:SHIP,by:'Company extraction',h:'Removed in nine minutes.',p:'They did not do it gently. You felt it from orbit. You have been invited to head office to be thanked in person.',go:[['Continue','office']]},
+ office:{img:'hometop',alt:'The miner outside endless pale office towers under a gray sky, beside a very small potted plant',by:'Company head office',h:'You are here to be thanked.',p:'The thanking is after your shift. The rock under the building is echolith. Hit it, and it repeats the last special you set off. Meetings do the same.',go:[['Start digging','dig']]},
+ file:{img:'desk',alt:'The miner stands in front of an enormous desk. A tall alien sits behind it between towers of paper',by:'Head office, depth 61',h:'Your file is very thick.',p:'It lists every time you stopped to look at something. Sign it, or ask for one thing.',go:[['Sign it','sign'],['Ask for the pod keys','keys'],['Ask for a way home','map']]},
+ sign:{img:'desk',alt:'The miner at the enormous desk',by:'Head office, depth 61',h:'Welcome to management.',p:'You are given a badge and a longer shift. The badge has your name on it, nearly.',go:[['Keep digging','dig']]},
+ keys:{img:'desk',alt:'The miner at the enormous desk',by:'Head office, depth 61',h:'Keys are not issued.',p:'They hang on a hook by the door. Nobody looks up when you take one.',go:[['Keep digging','dig']]},
+ map:{img:'desk',alt:'The miner at the enormous desk',by:'Head office, depth 61',h:'There is no form for that.',p:'There is a map on the wall, for visitors. Nobody looks up when you take it.',go:[['Keep digging','dig']]},
+ core:{img:'core',alt:'The miner stands before a huge archway with rings of light inside it, far bigger than the others',by:'Head office, the very bottom',h:'The first machine.',p:'Every archway was copied from this one. It has been listening the whole way down. It already knows what you want.',go:[['Step through','ending']]},
+ company:{img:'boss',alt:'The miner sits in a tall chair behind the enormous desk, helmet still on. Two tall aliens wait beside it with paperwork',by:'Ending: Head office',h:'You run it now.',p:'You did the job, and the job kept going up. The first form on your desk is about acquiring a small blue planet. Nobody else is going to read it.',go:[['Continue','fin']]},
+ escape:{img:'away',alt:'The miner on the ship with the pods open and empty. Three other miners stand at the window, looking out at the stars',by:'Ending: Everybody out',h:'You open the pods.',p:'',go:[['Continue','fin']]},
+ home:{img:'dawn',alt:'The miner on a hill on Earth at sunrise, beside the old mine tower',by:'Ending: Earth',h:'You climb out of your own mine.',p:'',go:[['Continue','fin']]},
+ fin:{img:'title',alt:'The miner on a hill on Earth at night, looking up at five small worlds among the stars',by:'The end',h:'Thank you for digging.',p:'',go:[['Start over on Earth','earth'],['Keep digging','dig']]}};
+/*Your choices add up to the ending. They never change the puzzles. Each one leans toward an ending, and the last one, at the desk, breaks a tie.*/
+const LEAN={choice:{drill:{company:1},pods:{escape:1}},relic:{report:{company:1},keep:{home:2}},miner:{leave:{company:1},free:{escape:2}},heart:{call:{company:1},pull:{escape:1,home:1}},file:{sign:{company:1},keys:{escape:1},map:{home:1}}};
+const ENDS=['escape','home','company'],TIE={sign:'company',keys:'escape',map:'home'};
+function ending(o){const t={escape:0,home:0,company:0};for(const q in LEAN)for(const[e,v]of Object.entries(LEAN[q][o[q]]||{}))t[e]+=v;const top=Math.max(...Object.values(t)),best=ENDS.filter(e=>t[e]==top);return best.includes(TIE[o.file])?TIE[o.file]:best[0]}
+const found=()=>ENDS.filter(e=>S.ends?.[e]).length;
+/*who was holding the rope depends on the miners in the ice*/
+const SHUT={free:'The machine closed before you reached it. We closed it. Someone caught your rope and pulled you in. They were wearing frozen gloves. Next site: a world that is alive.',leave:'The machine closed before you reached it. We closed it. The rope has been added to your bill. Next site: a world that is alive.'};
+const DOOR={keep:'The archway hangs upside down, and through it is your own sky. The piece in your pocket pulls toward it.',report:'The archway hangs upside down, and through it is your own sky. There is a company lock on the frame. It is open.'};
+/*the machine in the ice answers the piece you kept*/
+const GATE={keep:'It is the same machine, frozen in and still running. The piece in your pocket hums, and the light hums back.',report:'It is the same machine, frozen in and still running. There is already a company number painted on the ice.'};
+/*the review remembers what you did on the ship*/
+const REVIEW={drill:'You picked up the drill without being asked. This has been noted as normal. Your quota has been raised to match.',pods:'You asked who was in the pods. One of them is empty today. Nobody will say which shift it was.'};
+const LAST={escape:()=>'It takes one key and a lot of blankets. The ship has no quota now. '+(S.miner=='free'?'The miner from the ice turns out to know how to steer.':'Nobody knows how to steer yet. Nobody minds.'),
+ home:()=>'It takes three days, and then there is a sunrise. The hut is gone, but the hill is still there. '+(S.relic=='keep'?'You put the piece in a drawer. Some nights it hums.':'Some nights the ground hums.'),
+ fin:()=>`You have found ${found()} of 3 endings. The choices you make on the way decide which one you get, so a new game can end somewhere else.`};
+const TOPS={moon:MOON,ice:ICE,drift:DRIFT,live:LIVE,office:HOME};/*the first depth of each world*/
+/*a card taller than the game stretches it, once its picture is in*/
+function roomy(){const el=$('story');if(el.hidden)return;$('game').style.minHeight='';if(el.scrollHeight>el.clientHeight)$('game').style.minHeight=`calc(${el.scrollHeight}px + var(--u)*var(--trim))`}
+$('pic').onload=roomy;
+function story(){const b=STORY[S.scene],el=$('story');el.hidden=!b;$('game').classList.toggle('told',!!b);$('play').inert=!!b;$('game').classList.remove('fall');if(!b){$('game').style.minHeight='';return}
+ $('pic').src='img/'+b.img+'.png';$('pic').alt=b.alt;$('sby').textContent=b.by;$('sh').textContent=b.h;$('sp').textContent=S.scene=='shift'?REVIEW[S.choice]||REVIEW.drill:S.scene=='gate'?GATE[S.relic]||GATE.report:S.scene=='door'?DOOR[S.relic]||DOOR.report:S.scene=='shut'?SHUT[S.miner]||SHUT.leave:LAST[S.scene]?LAST[S.scene]():b.p;
+ $('game').style.minHeight='';$('sgo').innerHTML=(S.peek&&TOPS[S.scene]?[['Start at depth '+TOPS[S.scene],'jump'],['Back to my game','dig']]:S.peek&&S.scene=='fin'?[['Back to my game','dig']]:b.go).map(([t,k])=>`<button data-to="${k}">${t}</button>`).join('');roomy();scrollTo(0,0);$('sh').focus({preventScroll:true})}
+$('sgo').onclick=e=>{let to=e.target.closest('button')?.dataset.to;if(!to)return;if(to=='ending')to=ending(S);const was=S.scene;
+ /*remembered for the endings, unless you're only watching*/if(!S.peek){if(to=='drill'||to=='pods')S.choice=to;if(to=='report'||to=='keep')S.relic=to;if(to=='free'||to=='leave')S.miner=to;if(to=='pull'||to=='call')S.heart=to;if(TIE[to])S.file=to;if(ENDS.includes(to))(S.ends??={})[to]=1}
+ if(to=='ship'||ENDS.includes(to))flash();
+ S.scene=STORY[to]?to:null;if(!S.scene)S.peek=false;if(to=='earth'||to=='jump'){$('from').value=S.from=to=='jump'?TOPS[was]:1;fresh()}story();if(!S.scene){if(TOPS[was])say(help());paint()}save()};
+$('beat').innerHTML=[['hum','Depth 6: the hum'],['wall','Depth 11: the wall'],['light','Depth 15: the light'],['find','The archway'],['moon','The moon'],['shift','Depth 21: the review'],['cold','Bottom of the moon'],['ice','The ice world'],['frozen','Depth 31: the last shift'],['gate','Bottom of the ice'],['drift','The low-gravity world'],['hut','Depth 41: something drifts by'],['door','Bottom of low gravity'],['live','The living world'],['copy','Depth 51: the copy'],['heart','Bottom of the living world'],['office','Head office'],['file','Depth 61: your file'],['core','The first machine'],['company','Ending: Head office'],['escape','Ending: Everybody out'],['home','Ending: Earth']].map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
+$('watch').onclick=()=>{S.peek=true;S.scene=$('beat').value;story();save()};
+/*settings*/
+function look(){document.documentElement.classList.toggle('tools',!!S.tools);$('from').value=S.from||1;$('rnum').checked=!!S.nums;document.documentElement.classList.toggle('nums',!!S.nums);$('auto').checked=S.auto}
+/*one art pixel is a whole number of screen pixels, so the art stays crisp*/
+function size(){const d=devicePixelRatio||1,R=document.documentElement,w=R.clientWidth,h=innerHeight,f=x=>Math.max(1,Math.floor(x*d+.01))/d,big=w>=600,side=big&&w>h;
+ /*TRIM: how much sky can go before the miner's helmet meets the words. TIGHT: past this the words get smaller too. A phone needs 228 art pixels to show the board and the pieces.*/
+ const TRIM=34,TIGHT=26;
+ const u=side?Math.max(f(Math.min(h/(230-TRIM),w/272)),f(1.6)):big?Math.max(f(Math.min(h/292,w/130)),f(3)):Math.max(Math.min(f(w/130),f(h/228)),f(w/130*.78));
+ /*the board is 10% larger than the art around it, or as much of that as fits with the pieces still in sight. It is a whole number of screen pixels when one is close, else at least whole squares*/
+ const most=Math.min(((h/u)-(side?79:122))/112,w/u/114),near=Math.round(u*d*1.1),grow=Math.abs(near/(u*d*1.1)-1)<.04&&near<=most*u*d+.01?near/(u*d):Math.max(1,Math.floor(Math.min(1.1,most)*u*d*14+.01)/(u*d*14)),full=(side?118:180)+112*grow;R.style.setProperty('--bu',u*grow+'px');
+ const trim=Math.min(TRIM,Math.max(0,Math.ceil(full-h/u))),wide=big||w-130*u>8;/*wide: there is room at the sides, so the land fills it*/
+ R.classList.toggle('wide',wide);R.classList.toggle('side',side);R.classList.toggle('tight',trim>TIGHT);R.style.setProperty('--trim',trim);const px=(k,x)=>R.style.setProperty(k,Math.max(0,Math.floor(x*d)/d)+'px');px('--u',u);px('--left',(w-130*u)/2);px('--top',big?(h-(full-trim)*u)/2:0);land()}
+/*for each sky: the color above the picture, and the color under it*/
+const WIDEART={earth1:['#3c86a6','#432320'],earth2:['#16344f','#432320'],earth3:['#070b1e','#432320'],moon1:['#05030d','#8a2418'],moon2:['#12060f','#8a2418'],ice1:['#060a1c','#1c365c'],ice2:['#0b0f24','#1a284a'],low1:['#1d1440','#1d1238'],low2:['#0b0820','#140d2c'],live1:['#12302e','#2a2628'],live2:['#070a1a','#12202a'],home1:['#3a3c58','#3a3c50'],home2:['#080818','#1a1a30']};
+function land(){$('pit').style.setProperty('--pit',`url(img/${$('game').dataset.sky}.png)`);if(!document.documentElement.classList.contains('wide'))return;const k=$('game').dataset.sky,[a,b]=WIDEART[k];$('stage').style.setProperty('--sky',a);$('stage').style.setProperty('--ground',b);$('land').style.backgroundImage=`url(img/${k}w.png)`}
+$('rnum').onchange=e=>{S.nums=e.target.checked;look();save()};
+$('auto').onchange=e=>{S.auto=e.target.checked;say(S.auto?'Your next set will bring a special block.':'From your next set, you only get specials you earn.');save()};
+$('from').innerHTML=Array.from({length:HOMEEND},(_,i)=>`<option value="${i+1}">Depth ${i+1}</option>`).join('');
+$('from').onchange=e=>{S.from=+e.target.value;fresh();scrollTo({top:0,behavior:'smooth'})};
+function start(d){let o=d?.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ if(o?.hand&&o.way&&!o.v){const up=id=>id==null?null:{id,k:null,c:0};o.hand=o.hand.map(up);o.way=o.way.map(w=>({it:up(w.id),x:w.x,y:w.y}));Object.assign(o,{v:2,earned:[],streak:0,test:false})}
+ if(o?.b&&o.v<3)Object.assign(o,{v:3,depth:1,floor:{b:Array(o.n*o.n).fill(0),score:0,earned:[]}});
+ if(o&&o.auto===undefined)Object.assign(o,{auto:true,turn:0,used:false});
+ if(o?.b&&o.hand&&o.way){S=o;if(S.v<13)S.tools=true;/*everyone who played before this was testing, and keeps the tools*/if(S.v<13){if(S.v<8&&S.scene=='end')S.scene='moon';/*the old last card is now the moon's first*/if(S.v<7){const old=S.v<5||S.n!=8;if(S.v<6||old){S.n=8;S.over=false;old?arrive(S.depth):newHand()}}
+  /*depths below 25 used to be more moon. They are the ice world now, so those games start at the top of it with their score*/
+  if(S.v<9&&S.depth>=ICE){const was=S.scene;arrive(ICE);S.scene=S.peek||LEAVING[was]?was:'ice'}
+  /*and below 35 used to be more ice. Now it is the low-gravity world*/
+  if(S.v<10&&S.depth>=DRIFT){const was=S.scene;arrive(DRIFT);S.scene=S.peek||LEAVING[was]?was:'drift'}
+  /*and below 45 used to be more low gravity. Now it is the living world*/
+  if(S.v<11&&S.depth>=LIVE){const was=S.scene;arrive(LIVE);S.scene=S.peek||LEAVING[was]?was:'live'}
+  /*and below 55 used to be more living world. Now it is head office*/
+  if(S.v<12&&S.depth>=HOME){const was=S.scene;arrive(HOME);S.scene=S.peek||LEAVING[was]?was:'office'}if(S.scene=='end'){S.scene=null;S.peek=false}/*that card is gone*/S.v=13;save()}/*rules changed: deal a set checked under the new ones*/grid();look();say(S.over?'No room left. Retry this depth, or see how those three fit.':help());paint();story()}
+ else{S={n:8,score:0,auto:true,turn:0,best:{}};const o=decode(location.hash);if(o)jumpTo(o);else{look();fresh(8)}}
+ tools()}
+/*the testing tools open with #tools on the end of the link, and stay open on that device*/
+function tools(){if(location.hash=='#tools'){S.tools=true;try{location.replace('#')}catch(e){}save()}look()}
+addEventListener('hashchange',()=>S&&tools());
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));
+size();
+hot?.ready?hot.ready(start):start(hot?.data);
+addEventListener('resize',()=>{if(document.activeElement?.id=='code')return;/*only the keyboard opening*/size();roomy();S&&!drag&&!S.over&&!$('game').classList.contains('fall')&&paint()});
+}
+</script></body></html>

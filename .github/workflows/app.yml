@@ -1,0 +1,43 @@
+name: App
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [26, 35]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq dalvik-exchange aapt apksigner zipalign
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: tests/updater.sh
+      - name: Build with a throwaway key, holding an older game so that it has something to update
+        run: |
+          sed -i 's/^version .*/version 1/' game/files.txt
+          keytool -genkeypair -keystore /tmp/test.jks -storepass testing -keypass testing -alias t -keyalg RSA -validity 9 -dname CN=test
+          export PATH="$(ls -d $ANDROID_HOME/build-tools/3[5-9]* | tail -1):$PATH"
+          ANDROID_JAR=$(ls $ANDROID_HOME/platforms/android-3[4-9]*/android.jar | tail -1) KEYSTORE=/tmp/test.jks KEYSTORE_PASS=testing android/build.sh
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          script: tests/on-phone.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phone-${{ matrix.api }}
+          path: shots
