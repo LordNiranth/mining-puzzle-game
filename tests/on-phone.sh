@@ -1,21 +1,34 @@
 #!/bin/bash
+# "game 0" in the log is the copy inside the app.
 # Opens the app on a running emulator, checks that it stays open, updates, and starts again.
 set -uo pipefail
 app=com.lordniranth.miningpuzzle
 mkdir -p shots
 fail() { echo "FAILED: $1"; adb logcat -d > shots/log.txt; exit 1; }
+# Keeps a picture, and puts a small copy in the log.
+shot() {
+  adb exec-out screencap -p > shots/$1.png
+  echo "SHOT $1 $(convert shots/$1.png -resize 360x -quality 70 jpg:- | base64 -w0)"
+}
 adb install android/build/mining-puzzle.apk || fail install
 adb logcat -c
 for turn in 1 2; do
   adb shell am start -W -n $app/.MainActivity || fail start
   sleep 25
-  adb exec-out screencap -p > shots/start$turn.png
+  shot start$turn
   adb shell pidof $app > /dev/null || fail "the app closed on start $turn"
+  if [ $turn = 1 ]; then
+    # Drags the middle piece onto the board. The next start must still show it there.
+    adb shell input swipe 540 1990 540 1150 1500
+    sleep 6
+    shot dragged
+  fi
   adb shell am force-stop $app
 done
 adb logcat -d > shots/log.txt
 grep -E "MiningPuzzle|chromium.*(Error|Uncaught)" shots/log.txt
+grep -q "Uncaught" shots/log.txt && fail "an error in the page"
 grep -q "FATAL EXCEPTION" shots/log.txt && grep -A8 "FATAL EXCEPTION" shots/log.txt | grep -q $app && fail crash
-grep -q "game 1 in use, newest [2-9]" shots/log.txt || fail "no update arrived"
-grep -Eq "game ([2-9]|[1-9][0-9]+) in use" shots/log.txt || fail "the update was not used"
+grep -q "game 0 in use, newest [1-9]" shots/log.txt || fail "no update arrived"
+grep -Eq "game [1-9][0-9]* in use" shots/log.txt || fail "the update was not used"
 echo passed
