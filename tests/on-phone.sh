@@ -13,6 +13,9 @@ shot() {
 adb install android/build/mining-puzzle.apk || fail install
 # Android's own "Viewing full screen" note would cover the game.
 adb shell settings put secure immersive_mode_confirmations confirmed
+adb shell settings put global hide_error_dialogs 1
+# On a phone that is still starting up, touches reach the page late and scroll it instead.
+sleep 45
 adb logcat -c
 for turn in 1 2; do
   adb shell am start -W -n $app/.MainActivity || fail start
