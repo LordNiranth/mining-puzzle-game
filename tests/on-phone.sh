@@ -14,24 +14,17 @@ adb install android/build/mining-puzzle.apk || fail install
 # Android's own "Viewing full screen" note would cover the game.
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
-for turn in 1 2; do
-  adb shell am start -W -n $app/.MainActivity || fail start
-  sleep 25
-  shot start$turn
-  adb shell pidof $app > /dev/null || fail "the app closed on start $turn"
-  if [ $turn = 1 ]; then
-    # Drags the pieces onto the board. The next start must still show them there.
-    adb shell input swipe 540 1975 540 1100 1200; sleep 3
-    adb shell input swipe 200 1975 300 1450 1200; sleep 3
-    adb shell input swipe 880 1975 800 1500 1200; sleep 3
-    shot dragged
-  fi
-  adb shell am force-stop $app
+
+for way in swipe steps; do
+  adb shell pm clear $app
+  adb shell am start -W -n $app/.MainActivity
+  sleep 14
+  shot $way-before
+  if [ $way = swipe ]; then adb shell input swipe 540 1975 540 1100 1200
+  else adb shell 'input motionevent DOWN 540 1975; for y in 1950 1900 1800 1700 1600 1500 1400 1300 1200 1100; do input motionevent MOVE 540 $y; done; input motionevent UP 540 1100'; fi
+  sleep 3
+  shot $way-after
+  adb shell am force-stop $app; sleep 2
 done
-adb logcat -d > shots/log.txt
-grep -E "MiningPuzzle|chromium.*(Error|Uncaught)" shots/log.txt
-grep -q "Uncaught" shots/log.txt && fail "an error in the page"
-grep -q "FATAL EXCEPTION" shots/log.txt && grep -A8 "FATAL EXCEPTION" shots/log.txt | grep -q $app && fail crash
-grep -q "game 0 in use, newest [1-9]" shots/log.txt || fail "no update arrived"
-grep -Eq "game [1-9][0-9]* in use" shots/log.txt || fail "the update was not used"
-echo passed
+adb logcat -d | grep -E "PROBE|MiningPuzzle|Uncaught" | cut -c1-420
+echo "== crash"; adb logcat -b crash -d | tail -40

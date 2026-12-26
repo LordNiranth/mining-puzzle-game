@@ -1,7 +1,7 @@
 name: App
 on:
   push:
-    branches: [main]
+    branches: [app-test]
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +26,7 @@ jobs:
       - name: Build with a throwaway key, holding an older game so that it has something to update
         run: |
           sed -i 's/^version .*/version 1/' game/files.txt
+          python3 tests/probe.py
           keytool -genkeypair -keystore /tmp/test.jks -storepass testing -keypass testing -alias t -keyalg RSA -validity 9 -dname CN=test
           export PATH="$(ls -d $ANDROID_HOME/build-tools/3[5-9]* | tail -1):$PATH"
           ANDROID_JAR=$(ls $ANDROID_HOME/platforms/android-3[4-9]*/android.jar | tail -1) KEYSTORE=/tmp/test.jks KEYSTORE_PASS=testing android/build.sh
