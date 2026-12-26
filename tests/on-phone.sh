@@ -23,8 +23,11 @@ for turn in 1 2; do
   shot start$turn
   adb shell pidof $app > /dev/null || fail "the app closed on start $turn"
   # The big button on the main menu: Start digging, then Continue.
-  adb shell input tap 430 930; sleep 3
+  # A slow emulator can put its own "isn't responding" note on top first: press Wait.
+  if adb shell dumpsys window | grep -q "Application Not Responding"; then adb shell input tap 290 1340; sleep 4; fi
+  adb shell input tap 430 1450; sleep 3
   shot playing$turn
+  cmp -s shots/start$turn.png shots/playing$turn.png && fail "the main menu did not open the game on start $turn"
   if [ $turn = 1 ]; then
     # Drags the pieces onto the board. The next start must still show them there.
     adb shell input swipe 540 1975 540 1100 1200; sleep 3
