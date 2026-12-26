@@ -136,7 +136,7 @@ h1,#score{margin:0;font-size:calc(var(--u)*13);line-height:.85;font-weight:400}
 <div id="lift"></div>
 <div id="line"><p id="msg" role="status"></p><div id="next" role="img"></div></div>
 <div id="tray"></div>
-<div id="acts"><button id="retry" hidden>Retry depth</button><button id="show" hidden>Show me how they fit</button><button id="undo">Undo</button><button id="new">New game</button></div>
+<div id="acts"><button id="retry" hidden>Retry depth</button><button id="show" hidden>Show me how they fit</button><button id="undo">Undo</button><button id="home">Menu</button></div>
 </div>
 <style>
 #story{position:absolute;inset:0;z-index:5;background:#f7f7fb;color:#211b36;display:flex;flex-direction:column}
@@ -166,17 +166,52 @@ h1,#score{margin:0;font-size:calc(var(--u)*13);line-height:.85;font-weight:400}
 :root:not(.tools) .tester{display:none!important}
 #kinds li{display:grid;grid-template-columns:39px 1fr auto;gap:14px;align-items:center;padding:10px 0;line-height:1.4}#kinds b{display:block}#kinds .tile{--c:var(--line)}
 </style>
-<section id="lab"><h2>Your place</h2><p>Best score: <b id="best">0</b></p>
+<style>
+/*the opening screen: the mine at night, then the camera follows the cage down and the menu comes up beside the shaft. --up is where the ground starts on the screen*/
+#title{position:fixed;inset:0;z-index:20;overflow:hidden;outline:0;background:#100b1a;user-select:none;-webkit-user-select:none;--up:clamp(var(--u)*78,100% - var(--u)*114,var(--u)*142)}
+.in #title{--up:max(100% - var(--u)*72,var(--u)*78)}
+#mine{position:absolute;left:0;right:0;height:calc(var(--u)*510);top:calc(var(--up) - var(--u)*228);background:url(img/shaft.png) calc(var(--left) - var(--u)*230) 0/calc(var(--u)*650) auto repeat-x;image-rendering:pixelated;transition:top 1.3s cubic-bezier(.45,0,.3,1)}
+#cage{position:absolute;left:calc(var(--left) + var(--u)*99);top:calc(var(--u)*(232 + var(--down)));width:calc(var(--u)*24);height:calc(var(--u)*40);background:url(img/cage.png) 0 0/100% 100%;transition:top 1.6s cubic-bezier(.45,0,.3,1)}
+.in #cage{top:calc(var(--u)*230)}
+#cage::before{content:'';position:absolute;left:calc(var(--u)*11);width:var(--u);bottom:100%;height:calc(var(--u)*150);background:#c9b690;clip-path:inset(calc(100% - var(--u)*(54 + var(--down))) 0 0 0);transition:clip-path 1.6s cubic-bezier(.45,0,.3,1)}
+.in #cage::before{clip-path:inset(calc(100% - var(--u)*52) 0 0 0)}
+#logo{position:absolute;margin:0;left:calc(var(--left) + var(--u)*5);top:clamp(var(--u)*4,var(--up) - var(--u)*134,var(--u)*14);width:calc(var(--u)*120);display:grid;justify-items:center;gap:calc(var(--u)*2);image-rendering:pixelated;transition:top 1.3s cubic-bezier(.45,0,.3,1)}
+.in #logo{top:clamp(var(--u)*4,var(--up) - var(--u)*134,var(--u)*34)}
+#logo b{width:calc(var(--u)*118);height:calc(var(--u)*28);background:url(img/logo.png) 0 0/100% 100%}
+#logo span{display:flex}#logo i{width:calc(var(--u)*20);height:calc(var(--u)*20);background:var(--logo) calc(var(--u)*-20*var(--i)) 0/calc(var(--u)*120) auto}
+.in #logo b{animation:rise .5s steps(8) .1s backwards}.in #logo i{animation:fall .45s cubic-bezier(.5,0,.9,.6) calc(.5s + .12s*var(--i)) backwards}
+@keyframes rise{from{transform:translateY(calc(var(--u)*-60))}}@keyframes fall{from{transform:translateY(-100vh)}}
+#menu{position:absolute;left:calc(var(--left) + var(--u)*7);top:calc(var(--up) + var(--u)*10);width:calc(var(--u)*85);display:grid;gap:calc(var(--u)*3);transition:opacity .4s steps(4) .5s}
+.in #menu{opacity:0;visibility:hidden;transition:none}
+#menu button{min-height:max(44px,var(--u)*17);padding:0 calc(var(--u)*4) calc(var(--u)*1);font-size:calc(var(--u)*9);line-height:.95;text-align:left}
+#menu #go{min-height:max(48px,var(--u)*25);font-size:calc(var(--u)*12);color:#2a1408;background:#ffc52e;box-shadow:inset 0 var(--u) 0 #fff0a8,inset 0 calc(var(--u)*-2) 0 #c9801a}
+#go small{display:block;font-size:calc(var(--u)*7);color:#5b3013}
+/*sideways there is less height: the name goes on one line and the smaller buttons go side by side*/
+.side #logo{left:calc(var(--left) - var(--u)*55);width:calc(var(--u)*240);grid-auto-flow:column;align-items:end}
+.side #menu{left:calc(var(--left) - var(--u)*52);width:calc(var(--u)*144);grid-template-columns:1fr 1fr}.side #go{grid-column:1/-1}
+#title.off{opacity:0;transition:opacity .35s steps(5)}
+.titled,.titled body{overflow:hidden}
+/*the notes under the game, opened as pages from the menu*/
+#shut{display:none}
+.page #lab{position:fixed;inset:0;z-index:30;overflow:auto;overscroll-behavior:contain;margin:0;width:100%;padding:0 max(16px,50% - 280px) 48px;background:#1b0e0c}
+.page #shut{display:block;position:sticky;top:0;z-index:1;width:calc(100% + 32px);margin:0 -16px 16px;padding:12px 16px;background:#1b0e0c}
+.page .part{display:none}.page .part.here{display:block}
+</style>
+<div id="title" tabindex="-1" hidden><div id="mine"><div id="cage"></div></div>
+<h1 id="logo" role="img" aria-label="Mining puzzle"><b></b><span><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i></span></h1>
+<nav id="menu" aria-label="Main menu"><button id="go"><span id="gt">Start digging</span><small id="where"></small></button><button id="new">New game</button><button data-page="how">How to play</button><button data-page="place" id="mplace">Save code</button><button data-page="tools" class="tester">Testing tools</button></nav></div>
+<section id="lab"><div id="shut"><button id="shutb">Back to menu</button></div><div class="part" data-part="place"><h2>Your place</h2><p>Best score: <b id="best">0</b></p>
 <p id="why">Your game saves itself on this device. If it ever goes missing, this code brings you back to the start of your depth, with your score and story choices.</p>
 <div class="row"><output id="mine-code"></output><button id="copy">Copy code</button></div>
 <form class="row" id="back"><label for="code">Have a code?</label><input id="code" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="dig-7-..."><button>Go</button></form><p id="told" role="status"></p>
-<div class="tester"><h2>Testing tools</h2><p>Only you see these. They won't be in the real game.</p>
+</div><div class="tester part" data-part="tools"><h2>Testing tools</h2><p>Only you see these. They won't be in the real game.</p>
 <div class="row"><label for="from">Start a new game at</label><select id="from"></select></div>
 <div class="row"><label for="beat">Watch a story scene</label><select id="beat"></select></div>
 <div class="row"><span>Your game waits while you watch</span><button id="watch">Play it</button></div>
 <label class="row" for="auto"><span>Add a special block to every set</span><input type="checkbox" id="auto" checked></label>
 <label class="row" for="rnum"><span>Show numbers on rocks</span><input type="checkbox" id="rnum"></label>
 </div>
+<div class="part" data-part="how"><h2>How to play</h2><p>Drag the three pieces onto the board, in any order. Fill a whole row or column to clear it, and every rock in it takes a hit. Break all the rock to dig down.</p><p>Every set of three has at least one way to fit. If you run out of room, you try the same depth again with new pieces.</p>
 <h2>Rocks</h2><p>Break all the rock to dig down. The pieces get bigger and a harder rock joins the mix every 5 depths. Each hit wears a rock down to the next softer kind.</p>
 <ul id="rocks"><li><span class="tile h1"></span>Sandstone<b>1 clear</b></li><li data-from="6"><span class="tile h2"></span>Limestone<b>2 clears</b></li><li data-from="11"><span class="tile h3"></span>Granite<b>3 clears</b></li><li data-from="16"><span class="tile h4"></span>Basalt<b>4 clears</b></li><li data-from="21"><span class="tile h5"></span>Obsidian<b>5 clears</b></li><li data-from="16"><span class="tile m2"></span>Magmite<b>2 clears, heals</b></li><li data-from="26"><span class="tile s1"></span>Shiverite<b>1 clear, shatters</b></li><li data-from="36"><span class="tile d2"></span>Driftite<b>2 clears, floats</b></li><li data-from="46"><span class="tile c1"></span>Creepstone<b>1 clear, grows</b></li><li data-from="46"><span class="tile c2"></span>Swallowed block<b>2 clears</b></li><li data-from="56"><span class="tile e2"></span>Echolith<b>2 clears, repeats</b></li></ul>
 <p data-from="16">Magmite joins on the volcanic moon. It takes 2 clears. If you crack it and then leave it alone for 2 full sets, it heals. It turns bright yellow during the last set before it does.</p>
@@ -191,7 +226,7 @@ h1,#score{margin:0;font-size:calc(var(--u)*13);line-height:.85;font-weight:400}
 <li><span class="tile crystal"></span><span><b>Crystal</b>Clears every block of its color. Earn it by clearing 3 or more lines at once.</span><button class="tester" data-k="crystal" aria-label="Deal crystal">Deal it</button></li>
 <li><span class="tile sand"></span><span><b>Sand</b>Everything except rock drops. Dashed outlines show where blocks will land. Earn it by clearing lines with 2 pieces in a row.</span><button class="tester" data-k="sand" aria-label="Deal sand">Deal it</button></li>
 <li data-from="11"><span class="tile mine"></span><span><b>Mine</b>Joins from depth 11. Blows up everything touching it, and rock beside it in a cleared row takes 2 hits. Earn it by hitting 2 or more rocks with one piece.</span><button class="tester" data-k="mine" aria-label="Deal mine">Deal it</button></li>
-</ul></section>
+</ul></div></section>
 <script>
 /*RULES: the whole piece-picking logic. It sees only the board, never score or anything else.*/
 const SHAPES=[
@@ -404,12 +439,28 @@ function place(i,x,y){const it=S.hand[i],s=SHAPES[it.id];if(!fits(S.b,S.n,s,x,y)
  S.over=!S.hand.some(h=>h&&spots(S.b,S.n,SHAPES[h.id]).length);
  if(S.over)say('No room left, but there was a way to fit all three.');
  ui();animate(waves,dug,healed,grew);if(S.scene){$('play').inert=true;if(S.scene!='find')setTimeout(story,900+400*waves.length)}save();return true}
-document.querySelectorAll('#kinds button').forEach(b=>b.onclick=()=>{clearInterval(timer);commit();S.test=true;S.over=false;sel=-1;S.earned.unshift(b.dataset.k);newHand(false);say(`Here's a new set with ${b.dataset.k} in it.`);paint();save();scrollTo({top:0,behavior:'smooth'})});
+document.querySelectorAll('#kinds button').forEach(b=>b.onclick=()=>{enter(true);clearInterval(timer);commit();S.test=true;S.over=false;sel=-1;S.earned.unshift(b.dataset.k);newHand(false);say(`Here's a new set with ${b.dataset.k} in it.`);paint();save();scrollTo({top:0,behavior:'smooth'})});
 $('undo').onclick=()=>{if(!hist.length)return;clearInterval(timer);Object.assign(S,JSON.parse(hist.pop()));S.over=false;sel=-1;say(help());paint();save()};
+/*the opening screen and main menu. It only sits on top: the game underneath is already loaded and saved, so Continue is one tap*/
+const R_=document.documentElement;let rise=0,shutting=0;
+function menu(first){clearInterval(timer);clearTimeout(shutting);calm();mark();const D=leaving()||S.depth,t=$('title'),begun=S.depth>1||S.score>0||S.hand.some(h=>!h);
+ $('gt').textContent=begun?'Continue':'Start digging';$('where').textContent=begun?`${$('world').textContent}, depth ${D}`:'';$('where').hidden=$('new').hidden=!begun;$('mplace').textContent=begun?'Save code':'I have a code';
+ /*the cage hangs deeper the further down you are*/t.style.setProperty('--down',Math.round(6+60*Math.min(1,(D-1)/(HOMEEND-1))));t.style.setProperty('--logo',`url(img/logo-${R_.dataset.world}.png)`);
+ t.className='';t.hidden=false;R_.classList.add('titled');$('stage').inert=true;scrollTo(0,0);
+ clearTimeout(rise);if(first&&!matchMedia('(prefers-reduced-motion:reduce)').matches){R_.classList.add('in');rise=setTimeout(land_,1900)}else land_()}
+const land_=()=>{clearTimeout(rise);R_.classList.remove('in');$('title').focus({preventScroll:true})};
+/*fast: something else is about to show, so don't fade*/
+function enter(fast){if($('title').hidden)return;clearTimeout(rise);page();R_.classList.remove('in','titled');$('stage').inert=false;const t=$('title');if(fast===true){t.hidden=true;return}t.className='off';shutting=setTimeout(()=>t.hidden=true,350)}
+function page(p){R_.classList.toggle('page',!!p);document.querySelectorAll('.part').forEach(e=>e.classList.toggle('here',e.dataset.part==p));if(p){$('lab').scrollTop=0;$('shutb').focus({preventScroll:true})}}
+$('title').addEventListener('pointerdown',()=>{if(R_.classList.contains('in'))land_()});/*a tap skips the opening*/
+$('menu').addEventListener('click',e=>{const p=e.target.closest('[data-page]')?.dataset.page;if(p)page(p)});
+$('go').onclick=()=>{enter();if(!$('story').hidden)$('sh').focus({preventScroll:true})};$('home').onclick=()=>menu();
+const back=()=>{page();$('go').focus({preventScroll:true})};$('shutb').onclick=back;
+addEventListener('keydown',e=>{if(R_.classList.contains('in')){land_();e.preventDefault()}else if(e.key=='Escape'&&R_.classList.contains('page'))back()});
 let sure=0;const calm=()=>{clearTimeout(sure);sure=0;$('new').textContent='New game'};
-$('new').onclick=()=>{if(S.depth>1&&!sure){$('new').textContent='Start over?';sure=setTimeout(calm,3500);return}calm();fresh()};/*a second tap, so one stray tap can't end a long game*/
+$('new').onclick=()=>{if(S.depth>1&&!sure){$('new').textContent='Start over?';sure=setTimeout(calm,3500);return}calm();fresh();enter()};/*a second tap, so one stray tap can't end a long game*/
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(code());$('copy').textContent='Copied'}catch(e){getSelection().selectAllChildren($('mine-code'));$('copy').textContent='Now copy it'}setTimeout(()=>$('copy').textContent='Copy code',2000)};
-$('back').onsubmit=e=>{e.preventDefault();const o=decode($('code').value);$('told').textContent=o?'':"That code doesn't look right. Check it and try again.";if(!o)return;$('code').value='';$('code').blur();jumpTo(o);size();scrollTo({top:0,behavior:'smooth'})};
+$('back').onsubmit=e=>{e.preventDefault();const o=decode($('code').value);$('told').textContent=o?'':"That code doesn't look right. Check it and try again.";if(!o)return;$('code').value='';$('code').blur();enter(true);jumpTo(o);size();scrollTo({top:0,behavior:'smooth'})};
 if(SAFARI)$('why').textContent='Your game saves itself, but Safari can forget it when it closes. Copy this code before you stop for the day. It brings you back to the start of your depth, with your score and story choices.';
 $('show').onclick=()=>{clearInterval(timer);clearTimeout(T);let b=S.start.slice(),last=S.startLast||null,k=0;const ch=$('board').children;cells(b);say('This is the board when those three pieces were dealt.');
  timer=setInterval(()=>{const w=S.way[k],s=SHAPES[w.it.id];cells(lay(b,S.n,w.it,w.x,w.y));for(const[a,c]of s.cells){const d=ch[(w.y+c)*S.n+w.x+a];d.classList.add('num');d.dataset.n=k+1}
@@ -506,7 +557,7 @@ $('sgo').onclick=e=>{let to=e.target.closest('button')?.dataset.to;if(!to)return
  if(to=='ship'||ENDS.includes(to))flash();
  S.scene=STORY[to]?to:null;if(!S.scene)S.peek=false;if(to=='earth'||to=='jump'){$('from').value=S.from=to=='jump'?TOPS[was]:1;fresh()}story();if(!S.scene){if(TOPS[was])say(help());paint()}save()};
 $('beat').innerHTML=[['hum','Depth 6: the hum'],['wall','Depth 11: the wall'],['light','Depth 15: the light'],['find','The archway'],['moon','The moon'],['shift','Depth 21: the review'],['cold','Bottom of the moon'],['ice','The ice world'],['frozen','Depth 31: the last shift'],['gate','Bottom of the ice'],['drift','The low-gravity world'],['hut','Depth 41: something drifts by'],['door','Bottom of low gravity'],['live','The living world'],['copy','Depth 51: the copy'],['heart','Bottom of the living world'],['office','Head office'],['file','Depth 61: your file'],['core','The first machine'],['company','Ending: Head office'],['escape','Ending: Everybody out'],['home','Ending: Earth']].map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
-$('watch').onclick=()=>{S.peek=true;S.scene=$('beat').value;story();save()};
+$('watch').onclick=()=>{enter(true);S.peek=true;S.scene=$('beat').value;story();save()};
 /*settings*/
 function look(){document.documentElement.classList.toggle('tools',!!S.tools);$('from').value=S.from||1;$('rnum').checked=!!S.nums;document.documentElement.classList.toggle('nums',!!S.nums);$('auto').checked=S.auto}
 /*one art pixel is a whole number of screen pixels, so the art stays crisp*/
@@ -524,7 +575,7 @@ function land(){$('pit').style.setProperty('--pit',`url(img/${$('game').dataset.
 $('rnum').onchange=e=>{S.nums=e.target.checked;look();save()};
 $('auto').onchange=e=>{S.auto=e.target.checked;say(S.auto?'Your next set will bring a special block.':'From your next set, you only get specials you earn.');save()};
 $('from').innerHTML=Array.from({length:HOMEEND},(_,i)=>`<option value="${i+1}">Depth ${i+1}</option>`).join('');
-$('from').onchange=e=>{S.from=+e.target.value;fresh();scrollTo({top:0,behavior:'smooth'})};
+$('from').onchange=e=>{S.from=+e.target.value;fresh();enter(true);scrollTo({top:0,behavior:'smooth'})};
 function start(d){let o=d?.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  if(o?.hand&&o.way&&!o.v){const up=id=>id==null?null:{id,k:null,c:0};o.hand=o.hand.map(up);o.way=o.way.map(w=>({it:up(w.id),x:w.x,y:w.y}));Object.assign(o,{v:2,earned:[],streak:0,test:false})}
  if(o?.b&&o.v<3)Object.assign(o,{v:3,depth:1,floor:{b:Array(o.n*o.n).fill(0),score:0,earned:[]}});
@@ -539,11 +590,11 @@ function start(d){let o=d?.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}c
   /*and below 55 used to be more living world. Now it is head office*/
   if(S.v<12&&S.depth>=HOME){const was=S.scene;arrive(HOME);S.scene=S.peek||LEAVING[was]?was:'office'}if(S.scene=='end'){S.scene=null;S.peek=false}/*that card is gone*/S.v=13;save()}/*rules changed: deal a set checked under the new ones*/grid();look();say(S.over?'No room left. Retry this depth, or see how those three fit.':help());paint();story()}
  else{S={n:8,score:0,auto:true,turn:0,best:{}};const o=decode(location.hash);if(o)jumpTo(o);else{look();fresh(8)}}
- tools()}
+ tools();if(d?.S&&!d.menu)return;menu(!d?.S)}
 /*the testing tools open with #tools on the end of the link, and stay open on that device*/
 function tools(){if(location.hash=='#tools'){S.tools=true;try{location.replace('#')}catch(e){}save()}look()}
 addEventListener('hashchange',()=>S&&tools());
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,menu:!$('title').hidden}));
 size();
 hot?.ready?hot.ready(start):start(hot?.data);
 addEventListener('resize',()=>{if(document.activeElement?.id=='code')return;/*only the keyboard opening*/size();roomy();S&&!drag&&!S.over&&!$('game').classList.contains('fall')&&paint()});

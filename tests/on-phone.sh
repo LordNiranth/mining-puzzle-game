@@ -22,6 +22,9 @@ for turn in 1 2; do
   sleep 25
   shot start$turn
   adb shell pidof $app > /dev/null || fail "the app closed on start $turn"
+  # The big button on the main menu: Start digging, then Continue.
+  adb shell input tap 430 930; sleep 3
+  shot playing$turn
   if [ $turn = 1 ]; then
     # Drags the pieces onto the board. The next start must still show them there.
     adb shell input swipe 540 1975 540 1100 1200; sleep 3
