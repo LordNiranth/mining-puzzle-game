@@ -4,7 +4,8 @@
 set -uo pipefail
 app=com.lordniranth.miningpuzzle
 mkdir -p shots
-fail() { echo "FAILED: $1"; adb logcat -d > shots/log.txt; exit 1; }
+fail() { echo "FAILED: $1"; adb logcat -d > shots/log.txt; adb logcat -b crash -d | tail -60
+  grep -E "$app|am_kill|am_proc_died|lowmemorykiller|DEBUG  |chromium" shots/log.txt | tail -80; exit 1; }
 # Keeps a picture, and puts a small copy in the log.
 shot() {
   adb exec-out screencap -p > shots/$1.png
