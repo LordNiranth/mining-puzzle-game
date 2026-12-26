@@ -15,16 +15,19 @@ adb install android/build/mining-puzzle.apk || fail install
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 
-for way in swipe steps; do
-  adb shell pm clear $app
+sleep 45 # let the phone finish starting up
+adb shell am start -W -n $app/.MainActivity; sleep 12
+for try in 1 2 3; do
+  adb shell am force-stop $app; adb shell pm clear $app
   adb shell am start -W -n $app/.MainActivity
-  sleep 14
-  shot $way-before
-  if [ $way = swipe ]; then adb shell input swipe 540 1975 540 1100 1200
-  else adb shell 'input motionevent DOWN 540 1975; for y in 1950 1900 1800 1700 1600 1500 1400 1300 1200 1100; do input motionevent MOVE 540 $y; done; input motionevent UP 540 1100'; fi
+  sleep 9
+  shot before$try
+  adb shell input swipe 540 1975 540 1100 $((try*500))
   sleep 3
-  shot $way-after
-  adb shell am force-stop $app; sleep 2
+  shot after$try
 done
-adb logcat -d | grep -E "PROBE|MiningPuzzle|Uncaught" | cut -c1-420
-echo "== crash"; adb logcat -b crash -d | tail -40
+adb shell am force-stop $app; adb shell am start -W -n $app/.MainActivity; sleep 8
+shot again
+adb logcat -d | grep -E '"PROBE|MiningPuzzle|Uncaught' | cut -c1-300
+echo "== kills"; adb logcat -d -b all | grep -iE "$app|lowmemorykiller|webview" | grep -iE "kill|died|crash|finish|stop|lowmem|anr|WIN DEATH|fatal|proc" | cut -c1-260 | tail -60
+adb shell getprop ro.build.version.sdk; adb shell cat /proc/meminfo | head -3; adb shell uptime
