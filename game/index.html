@@ -162,6 +162,7 @@ h1,#score{margin:0;font-size:calc(var(--u)*13);line-height:.85;font-weight:400}
 #rocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:12px 8px}#rocks .tile{margin-bottom:4px}#rocks b{display:block;font-weight:400;color:#d9c3b4}
 #auto,#rnum{width:26px;height:26px;margin:0;accent-color:#ffc52e;flex:none}
 #mine-code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;font-size:18px}#code{flex:1;min-height:44px;padding:0 10px;font-size:18px;border:3px solid #8a5236;background:#2a1613;border-radius:0}#back label{flex:none}
+#sounds{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}#sounds button{min-height:48px}
 /*testing tools, and rocks you haven't met yet*/
 :root:not(.tools) .tester{display:none!important}
 #kinds li{display:grid;grid-template-columns:39px 1fr auto;gap:14px;align-items:center;padding:10px 0;line-height:1.4}#kinds b{display:block}#kinds .tile{--c:var(--line)}
@@ -185,6 +186,7 @@ h1,#score{margin:0;font-size:calc(var(--u)*13);line-height:.85;font-weight:400}
 .in #menu{opacity:0;visibility:hidden;transition:none}
 #menu button{min-height:max(44px,var(--u)*17);padding:0 calc(var(--u)*4) calc(var(--u)*1);font-size:calc(var(--u)*9);line-height:.95;text-align:left}
 #menu #go{min-height:max(48px,var(--u)*25);font-size:calc(var(--u)*12);color:#2a1408;background:#ffc52e;box-shadow:inset 0 var(--u) 0 #fff0a8,inset 0 calc(var(--u)*-2) 0 #c9801a}
+#menu div{display:flex;gap:calc(var(--u)*3)}#menu div button:first-child{flex:1}#menu #snd{width:max(44px,var(--u)*17);padding:0;display:grid;place-items:center}#snd svg{width:calc(var(--u)*11);height:calc(var(--u)*9);fill:currentColor}#snd[aria-pressed=true] .mute,#snd[aria-pressed=false] .loud{display:none}#snd[aria-pressed=false]{color:#c9a08a}
 #go small{display:block;font-size:calc(var(--u)*7);color:#5b3013}
 /*sideways there is less height: the name goes on one line and the smaller buttons go side by side*/
 .side #logo{left:calc(var(--left) - var(--u)*55);width:calc(var(--u)*240);grid-auto-flow:column;align-items:end}
@@ -199,7 +201,7 @@ h1,#score{margin:0;font-size:calc(var(--u)*13);line-height:.85;font-weight:400}
 </style>
 <div id="title" tabindex="-1" hidden><div id="mine"><div id="cage"></div></div>
 <h1 id="logo" role="img" aria-label="Mining puzzle"><b></b><span><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i></span></h1>
-<nav id="menu" aria-label="Main menu"><button id="go"><span id="gt">Start digging</span><small id="where"></small></button><button id="new">New game</button><button data-page="how">How to play</button><button data-page="place" id="mplace">Save code</button><button data-page="tools" class="tester">Testing tools</button></nav></div>
+<nav id="menu" aria-label="Main menu"><button id="go"><span id="gt">Start digging</span><small id="where"></small></button><button id="new">New game</button><div><button data-page="how">How to play</button><button id="snd" aria-label="Sound"><svg viewBox="0 0 11 9" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 3h2v3H0zM2 2h1v5H2zM3 1h1v7H3zM4 0h1v9H4z"/><path class="loud" d="M6 3h1v3H6zM8 1h1v1H8zM9 2h1v5H9zM8 7h1v1H8z"/><path class="mute" d="M6 2h1v1H6zM7 3h1v1H7zM8 4h1v1H8zM9 5h1v1H9zM10 6h1v1h-1zM10 2h1v1h-1zM9 3h1v1H9zM7 5h1v1H7zM6 6h1v1H6z"/></svg></button></div><button data-page="place" id="mplace">Save code</button><button data-page="tools" class="tester">Testing tools</button></nav></div>
 <section id="lab"><div id="shut"><button id="shutb">Back to menu</button></div><div class="part" data-part="place"><h2>Your place</h2><p>Best score: <b id="best">0</b></p>
 <p id="why">Your game saves itself on this device. If it ever goes missing, this code brings you back to the start of your depth, with your score and story choices.</p>
 <div class="row"><output id="mine-code"></output><button id="copy">Copy code</button></div>
@@ -210,6 +212,7 @@ h1,#score{margin:0;font-size:calc(var(--u)*13);line-height:.85;font-weight:400}
 <div class="row"><span>Your game waits while you watch</span><button id="watch">Play it</button></div>
 <label class="row" for="auto"><span>Add a special block to every set</span><input type="checkbox" id="auto" checked></label>
 <label class="row" for="rnum"><span>Show numbers on rocks</span><input type="checkbox" id="rnum"></label>
+<h2>Sounds</h2><p>Tap one to hear it by itself.</p><div id="sounds"></div>
 </div>
 <div class="part" data-part="how"><h2>How to play</h2><p>Drag the three pieces onto the board, in any order. Fill a whole row or column to clear it, and every rock in it takes a hit. Break all the rock to dig down.</p><p>Every set of three has at least one way to fit. If you run out of room, you try the same depth again with new pieces.</p>
 <h2>Rocks</h2><p>Break all the rock to dig down. The pieces get bigger and a harder rock joins the mix every 5 depths. Each hit wears a rock down to the next softer kind.</p>
@@ -342,7 +345,7 @@ function resolve(b,n,last=null){const waves=[];for(;;){
   let after=b.map((v,k)=>gone.has(k)?0:v);for(const k of cracked)after[k]=worn(b[k],left(k));const moves=[];
   const up=after.some(drifty),floats=cracked.concat([...gone]).filter(k=>drifty(b[k])).length;
   if(sand){const f=Array(n*n).fill(0),dir=up?-1:1;for(let x=0;x<n;x++){let to=up?0:n-1;for(let i=0;i<n;i++){const y=up?i:n-1-i,v=after[y*n+x];if(v&&hue(v)=='rock'){f[y*n+x]=v;to=y-dir}/*rock stays put; blocks land on it, or under it when they fall up*/else if(v){f[to*n+x]=v;if(to!=y)moves.push([to*n+x,to-y]);to-=dir}}}after=f}
-  waves.push({before:b,after,gone,cracked,broke,mines,coals,shards,echoes,floats,lines,moves});b=after}}
+  waves.push({before:b,after,gone,cracked,broke,mines,coals,shards,echoes,floats,lines,moves,last});b=after}}
 const play1=(b,n,it,x,y,last)=>resolve(lay(b,n,it,x,y),n,last);
 /*Find an order and placement for every piece, playing out every special exactly as the game will. Null if none found.*/
 function solve(b,n,hand,last,left={n:15000}){if(!hand.length)return[];const seen=new Set();
@@ -355,6 +358,53 @@ function deal(b,n,earned=[],d=1,last=null){for(let t=0;t<60;t++){const hand=[0,1
  let c=b;const way=[];while(way.length<3){const it=make(earned[way.length],d),p=spots(c,n,SHAPES[it.id]);if(!p.length)continue;const[x,y]=p[Math.random()*p.length|0];way.push({it,x,y});({b:c,last}=play1(c,n,it,x,y,last))}
  return{hand:way.map(w=>w.it),way}}
 /*END RULES*/
+</script>
+<script>
+/*SOUNDS: every sound is made here from plain tones and hiss, so there are no sound files.
+  A sound gets t (tone) and h (hiss). Both take: when it starts, pitch at the start, pitch at the end, how long, how loud.
+  Small phone speakers can't play much below 300 Hz, so nothing depends on a deep note alone.*/
+const wob=(a=.04)=>1+(Math.random()*2-1)*a,/*a little different each time, so it doesn't get tiring*/several=(n,f)=>{for(let i=0;i<n;i++)f(i)};
+const SOUNDS={
+ pick(t,h){const w=wob();t(0,430*w,680*w,.07,.3);h(0,2600,3400,.025,.15)},
+ back(t){t(0,440,290,.09,.22)},
+ /*n: blocks in the piece. Bigger pieces land lower*/
+ place(t,h,{n=4}){const w=wob()*(1.12-.035*n);t(0,400*w,170*w,.12,.55);t(0,820*w,420*w,.035,.16,'square');h(0,1100*w,450,.08,.6)},
+ /*n: lines, chain: which wave. Each wave of a chain starts higher*/
+ clear(t,h,{n=1,chain=0}){const up=2**(Math.min(chain,6)/6);[392,494,587,784,988,1175].slice(0,n+2).forEach((f,i)=>t(i*.055,f*up,f*up,.16,.24));h(0,2000,700,.24,.3)},
+ crack(t,h){const w=wob(.08);t(0,1650*w,1500*w,.05,.1,'square');t(0,2480*w,2400*w,.09,.12,'sine');h(0,3200,1800,.035,.4)},
+ crumble(t,h){several(5,i=>{const w=wob(.3),at=i*.035+Math.random()*.015;h(at,950*w,420,.07,.55-.07*i);t(at,340*w,190*w,.05,.2)})},
+ coal(t,h){h(0,500,2300,.2,.6,.9,.1);h(.2,2200,500,.38,.45,.9,.02);several(12,()=>h(.06+Math.random()*.5,2500+Math.random()*3000,2500,.014,.6,3))},
+ crystal(t){[1047,1319,1568,2093,2637].forEach((f,i)=>{t(i*.06,f,f,.5,.17,'sine');t(i*.06,f*2.76,f*2.76,.14,.05,'sine')})},
+ sand(t,h){h(0,5200,2300,.55,.38,.6,.09);several(16,i=>h(.04+i*.03+Math.random()*.02,3000+Math.random()*2500,2600,.02,.3,2))},
+ mine(t,h){t(0,240,55,.42,.8);t(0,430,90,.16,.3,'square');h(0,2600,220,.5,1,.5);h(.02,700,200,.35,.7,.7)},
+ /*n: blocks that fell, up: they fell up*/
+ settle(t,h,{n=3,up=false}){several(Math.min(6,n),i=>{const w=wob(.14),at=i*.032+Math.random()*.012,v=1-.1*i;t(at,(up?250:350)*w,(up?430:180)*w,.085,.34*v);h(at,800*w,420,.05,.42*v)})},
+ heal(t,h){h(0,5200,3200,.45,.14,1,.1);[[0,250,480],[.1,310,600],[.21,390,800]].forEach(([at,a,b])=>t(at,a,b,.11,.42,'sine',.02));t(.36,620,620,.22,.16)},
+ shatter(t,h){t(0,1100,320,.05,.24,'square');h(0,5600,3600,.16,.6,.6);several(11,i=>{const f=2300+Math.random()*3300;t(.015+i*.024+Math.random()*.02,f,f*.985,.07+Math.random()*.2,.12,'sine')})},
+ /*the vine creaks one stage tighter*/
+ creep(t,h){several(5,i=>t(i*(.06-.006*i),330+45*i,300+60*i,.035,.26,'sawtooth'));h(0,900,1500,.24,.16,2,.08)},
+ grow(t,h){several(9,i=>t(i*(.055-.0035*i),290+34*i,270+46*i,.035,.24,'sawtooth'));t(.12,210,520,.3,.4,'sine',.1);h(.1,700,1900,.32,.26,2,.12);t(.43,560,430,.1,.3)},
+ swallow(t,h){SOUNDS.creep(t,h);t(.24,620,190,.17,.6,'sine',.02);h(.24,1100,350,.15,.3,2,.02);t(.43,230,390,.09,.45,'sine',.01)},
+ /*echolith rings, and then the game plays the special it repeats*/
+ echo(t){several(4,i=>{const v=.24*.55**i;t(i*.13,740,740,.24,v,'sine');t(i*.13,1113,1113,.18,v*.5,'sine')})},
+ dig(t,h){[587,494,392,294].forEach((f,i)=>t(i*.085,f,f*.97,.13,.28));h(0,1500,350,.55,.4,.7,.05);t(.36,330,130,.2,.6);h(.36,900,300,.16,.6)},
+ stuck(t){t(0,330,325,.2,.26);t(.19,262,247,.34,.28)}};
+/*evens out how loud they feel, measured on what a phone speaker can play. Moves you make all the time stay softer than the big ones*/
+const LEVEL={pick:3,back:3,place:2.6,crack:1.9,crumble:1.5,settle:2,crystal:.65,swallow:.8,shatter:.85,sand:.9,stuck:2,coal:1.2,mine:1.25};
+/*plays into any audio context, so the sounds can also be measured without speakers*/
+function synth(ac,out){const len=2*ac.sampleRate,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+ return(name,o={},at=0,vol=1)=>{const t0=ac.currentTime+.005+at,all=ac.createGain();all.gain.value=vol*(LEVEL[name]||1);all.connect(out);
+  const shape=(t,dur,v,rise)=>{const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+rise);g.gain.exponentialRampToValueAtTime(.0005,t+rise+dur);g.connect(all);return g},
+  slide=(p,t,a,b,dur)=>{p.setValueAtTime(a,t);p.exponentialRampToValueAtTime(b,t+dur)};
+  SOUNDS[name]((s,a,b,dur,v,type='triangle',rise=.003)=>{const t=t0+s,n=ac.createOscillator();n.type=type;slide(n.frequency,t,a,b,rise+dur);n.connect(shape(t,dur,v,rise));n.start(t);n.stop(t+rise+dur)},
+   (s,a,b,dur,v,q=1,rise=.003)=>{const t=t0+s,n=ac.createBufferSource(),f=ac.createBiquadFilter();n.buffer=buf;n.loop=true;f.type='bandpass';f.Q.value=q;slide(f.frequency,t,a,b,rise+dur);n.connect(f).connect(shape(t,dur,v,rise));n.start(t,Math.random()*1.5);n.stop(t+rise+dur)},o)}}
+/*driftite's hum: a soft chord that swells and fades slowly. set(0) fades it out; fall lets it sink first, as gravity comes back*/
+function drone(ac,out){const g=ac.createGain(),swell=ac.createGain(),lfo=ac.createOscillator(),deep=ac.createGain();g.gain.value=0;swell.gain.value=.7;lfo.frequency.value=.14;deep.gain.value=.3;lfo.connect(deep).connect(swell.gain);swell.connect(g).connect(out);
+ const all=[[220,.5,'triangle'],[221.4,.5,'triangle'],[330.6,.4,'triangle'],[441,.45,'sine'],[661.5,.2,'sine']].map(([f,v,type])=>{const o=ac.createOscillator(),q=ac.createGain();o.type=type;o.frequency.value=f;q.gain.value=v;o.connect(q).connect(swell);o.start();return o});lfo.start();
+ return{set(v){g.gain.setTargetAtTime(v,ac.currentTime,.5)},end(fall){const t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,fall?.35:.15);if(fall)for(const o of all)o.detune.setTargetAtTime(-1200,t,.5);for(const o of[...all,lfo])o.stop(t+2.5)}}}
+/*all sounds go through one volume, and a limiter for when many go off at once*/
+function mixer(ac){const lim=ac.createDynamicsCompressor(),vol=ac.createGain();lim.threshold.value=-10;lim.knee.value=6;lim.ratio.value=12;lim.attack.value=.002;lim.release.value=.12;vol.gain.value=.6;vol.connect(lim).connect(ac.destination);return vol}
+/*END SOUNDS*/
 </script>
 <script>
 {
@@ -401,7 +451,7 @@ let heard=null;/*what echolith shows, which waits for the animation too*/
 let bud=null,crept=false;/*the sprout on show, which waits for the animation*/
 function cells(b){[...$('board').children].forEach((d,k)=>{const v=b[k];d.className=v?'on '+(kind(v)||'')+(hue(v)=='rock'?' rk':''):'';if(v&&hue(v)=='rock')d.dataset.h=kind(v)[1];dye(d,v&&hue(v)!='rock'?hue(v):0)});if(heard)b.forEach((v,k)=>{if(!echoing(v))return;const[t,c]=heard.split(':'),d=$('board').children[k];d.classList.add(t);if(c){d.classList.add('tint');d.style.setProperty('--l',light(c))}});if(bud&&canGrow(b,S.n,bud.k)){const d=$('board').children[bud.k],p=grip(bud);d.classList.add('bud',...b[bud.k]?['vine','v'+p]:p>1?['ripe']:[]);const j=sides(bud.k,S.n).find(j=>creepy(b[j]))-bud.k;d.style.setProperty('--r',(j==-1?0:j==1?180:j<0?90:270)+'deg')}}
 function paint(){clearTimeout(T);bud=S.bud;heard=S.last;ui();cells(S.b)}
-function ui(){S.top=Math.max(S.top||1,S.depth||1);document.querySelectorAll('[data-from]').forEach(e=>e.hidden=!S.tools&&S.top<e.dataset.from);$('score').textContent=S.score.toLocaleString();$('best').textContent=(S.test?bestKey():Math.max(bestKey(),S.score)).toLocaleString();
+function ui(){hum();S.top=Math.max(S.top||1,S.depth||1);document.querySelectorAll('[data-from]').forEach(e=>e.hidden=!S.tools&&S.top<e.dataset.from);$('score').textContent=S.score.toLocaleString();$('best').textContent=(S.test?bestKey():Math.max(bestKey(),S.score)).toLocaleString();
  $('tray').innerHTML=S.hand.map((it,i)=>!it?'<span></span>':`<button data-i="${i}" class="${sel==i?'sel ':''}${spots(S.b,S.n,SHAPES[it.id]).length?'':'nofit'}" aria-pressed="${sel==i}" aria-label="${SHAPES[it.id].fam} piece, ${SHAPES[it.id].cells.length} blocks${it.k?', with '+it.k:''}">${pieceHTML(it,1)}</button>`).join('');
  $('next').innerHTML=S.earned.slice(0,3).map(k=>`<i class="${k}"></i>`).join('');$('next').ariaLabel=S.earned.length?'Earned for your next set: '+S.earned.join(', '):'';
  $('undo').disabled=!hist.length;$('show').hidden=$('retry').hidden=!S.over;
@@ -411,8 +461,8 @@ function ui(){S.top=Math.max(S.top||1,S.depth||1);document.querySelectorAll('[da
  const f=depthInfo(S.depth,S.n),w=odds(S.depth),t=w.reduce((a,b)=>a+b),pc=g=>Math.round(100*w.reduce((a,v,i)=>a+(g(SHAPES[i].cells.length)?v:0),0)/t);
  $('info').textContent=`Depth ${S.depth}, the same for everyone: ${pc(c=>c<4)}% small pieces, ${pc(c=>c==4)}% medium, ${pc(c=>c>4)}% large. Rocks: ${[...f.list.map((c,h)=>c?c+' '+ROCKS[h].toLowerCase():''),f.mag?f.mag+' magmite':'',f.shiv?f.shiv+' shiverite':'',f.drift?f.drift+' driftite':'',f.creep?f.creep+' creepstone':'',f.echo?f.echo+' echolith':''].filter(Boolean).join(', ')}.`}
 /*show each wave: blocks pop, the rest drop, then the next wave*/
-function animate(waves,dug,healed=[],grew=-1,i=0){clearTimeout(T);if(i>=waves.length){if(dug&&S.scene=='find')return collapse();if(dug&&leaving())return cells(Array(S.n*S.n).fill(0));bud=S.bud;heard=S.last;cells(S.b);if(grew>=0)$('board').children[grew].classList.add('grown');if(crept&&bud&&S.b[bud.k]&&grip(bud)&&grew<0)$('board').children[bud.k].classList.add('crawl');crept=false;for(const k of healed)$('board').children[k].classList.add('heal');if(dug){const B=$('board');B.classList.remove('dig');void B.offsetWidth;B.classList.add('dig')}return}/*leave the tray alone: a piece may be mid-drag*/const w=waves[i],ch=$('board').children;cells(w.before);for(const k of w.gone)ch[k].classList.add('pop');for(const k of w.cracked)ch[k].classList.add('crack');for(const k of w.mines)ch[k].classList.add('boom');for(const k of w.shards)ch[k].classList.add('shat');for(const k of w.echoes)ch[k].classList.add('ring');for(const k of w.coals)for(let j=0;j<S.n;j++){ch[(k/S.n|0)*S.n+j].classList.add('flame');ch[j*S.n+k%S.n].classList.add('flame')}
- T=setTimeout(()=>{cells(w.after);for(const[k,d]of w.moves){ch[k].style.setProperty('--d',d);ch[k].classList.add('drop')}T=setTimeout(()=>animate(waves,dug,healed,grew,i+1),w.moves.length?380:0)},300)}
+function animate(waves,dug,healed=[],grew=-1,i=0){clearTimeout(T);if(i>=waves.length){if(dug)sfx('dig');else if(S.over)sfx('stuck',{},.35);if(dug&&S.scene=='find')return collapse();if(dug&&leaving())return cells(Array(S.n*S.n).fill(0));bud=S.bud;heard=S.last;cells(S.b);if(grew>=0){$('board').children[grew].classList.add('grown');sfx(+kind(S.b[grew])[1]>1?'swallow':'grow',{},.12)}if(crept&&bud&&S.b[bud.k]&&grip(bud)&&grew<0){$('board').children[bud.k].classList.add('crawl');sfx('creep',{},.12)}crept=false;if(healed.length)sfx('heal',{},.15);for(const k of healed)$('board').children[k].classList.add('heal');if(dug){const B=$('board');B.classList.remove('dig');void B.offsetWidth;B.classList.add('dig')}return}/*leave the tray alone: a piece may be mid-drag*/const w=waves[i],ch=$('board').children;waveSound(w,i);cells(w.before);for(const k of w.gone)ch[k].classList.add('pop');for(const k of w.cracked)ch[k].classList.add('crack');for(const k of w.mines)ch[k].classList.add('boom');for(const k of w.shards)ch[k].classList.add('shat');for(const k of w.echoes)ch[k].classList.add('ring');for(const k of w.coals)for(let j=0;j<S.n;j++){ch[(k/S.n|0)*S.n+j].classList.add('flame');ch[j*S.n+k%S.n].classList.add('flame')}
+ T=setTimeout(()=>{cells(w.after);if(w.moves.length)sfx('settle',{n:w.moves.length,up:w.moves[0][1]<0},.27);for(const[k,d]of w.moves){ch[k].style.setProperty('--d',d);ch[k].classList.add('drop')}T=setTimeout(()=>animate(waves,dug,healed,grew,i+1),w.moves.length?380:0)},300)}
 /*Earth's last rock: the empty floor shakes, light comes up through it from the bottom, then the archway*/
 function collapse(){cells(Array(S.n*S.n).fill(0));[...$('board').children].forEach((d,k)=>d.style.setProperty('--w',(.25+(S.n-1-(k/S.n|0))*.13+Math.abs(k%S.n-3.5)*.03).toFixed(2)+'s'));$('game').classList.add('fall');T=setTimeout(()=>{flash();story()},1900)}
 const flash=()=>{const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')};
@@ -420,9 +470,25 @@ function preview(it,x,y,showBad){clearTimeout(T);cells(S.b);const s=SHAPES[it.id
  const ch=$('board').children;s.cells.forEach(([a,c],i)=>{const X=x+a,Y=y+c;if(X>=S.n||Y>=S.n||X<0||Y<0)return;const d=ch[Y*S.n+X];d.classList.add(ok?'pre':'bad');if(ok){dye(d,color(it.id));if(it_(it,i))d.classList.add(it.k)}});
  if(!ok)return;const r=play1(S.b,S.n,it,x,y,S.last),w=r.waves[0];if(!w)return;for(const k of[...w.gone,...w.cracked])ch[k].classList.add('hit');
  if(r.waves.some(w=>w.moves.length))r.b.forEach((v,k)=>{if(v&&hue(v)!='rock'&&v!=w.before[k]){ch[k].classList.add('land');ch[k].style.setProperty('--l',light(hue(v)))}})}
+/*sound. A browser allows it only after the first tap, and it stops when the game is out of sight*/
+let ac=null,out=null,play_=null,hum_=null;
+function wake(){if(S?.mute||document.hidden)return;if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{if(navigator.audioSession)navigator.audioSession.type='ambient';/*on an iPhone: don't stop the player's own music, and obey the silent switch*/ac=new C();out=mixer(ac);play_=synth(ac,out)}catch(e){ac=null;return}}
+ if(ac.state!='running')ac.resume().then(hum,()=>{});hum()}
+for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,wake,true);
+document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else wake()});
+function sfx(name,o,at,vol){if(!ac||S.mute||document.hidden)return;if(ac.state=='running')return play_(name,o,at,vol);const t=performance.now();ac.resume().then(()=>{if(performance.now()-t<200)play_(name,o,at,vol)},()=>{})}
+/*driftite hums while it is on the board, but not under the menu or a story card*/
+function hum(){if(!ac||!S?.b)return;const n=leaving()?0:S.b.filter(drifty).length,on=n&&!S.mute&&!R_.classList.contains('titled')&&!$('game').classList.contains('told');
+ if(on){hum_??=drone(ac,out);hum_.set(.07+.025*Math.min(n,3))}else if(hum_){hum_.end(!n&&!S.mute);hum_=null}}
+/*one wave of a clear*/
+function waveSound(w,i){const fired={};for(const k of w.gone){const v=w.before[k];if(hue(v)!='rock'&&kind(v))fired[kind(v)]=(fired[kind(v)]||0)+1}
+ sfx('clear',{n:w.lines,chain:i},.04);if(w.cracked.length)several(Math.min(3,w.cracked.length),j=>sfx('crack',{},.02+j*.05,.9));if(w.broke)sfx('crumble',{},.05);
+ for(const f in fired)several(Math.min(3,fired[f]),j=>sfx(f,{},.06+j*.09,1-.25*j));
+ several(Math.min(3,w.shards.length),j=>sfx('shatter',{},.05+j*.1,1-.2*j));
+ if(w.echoes.length){sfx('echo',{},.05);if(w.last)sfx(w.last.split(':')[0],{},.24,.55)}}
 function earn(k){S.earned.push(k);return k}
 function place(i,x,y){const it=S.hand[i],s=SHAPES[it.id];if(!fits(S.b,S.n,s,x,y))return false;
- hist.push(JSON.stringify({b:S.b,hand:S.hand,score:S.score,earned:S.earned,streak:S.streak,last:S.last||null}));
+ sfx('place',{n:s.cells.length});hist.push(JSON.stringify({b:S.b,hand:S.hand,score:S.score,earned:S.earned,streak:S.streak,last:S.last||null}));
  const floated=S.b.some(drifty),{b,waves,last}=play1(S.b,S.n,it,x,y,S.last),lines=waves.reduce((a,w)=>a+w.lines,0);S.b=b;S.last=last;S.hand=S.hand.map((h,j)=>j==i?null:h);
  let gain=s.cells.length;waves.forEach((w,j)=>gain+=(10*w.lines*(w.lines+1)/2+w.gone.size+10*w.broke)*(j+1));S.score+=gain;sel=-1;
  const got=[],first=waves[0]?.lines||0;if(first==2)got.push(earn('coal'));if(first>2)got.push(earn('crystal'));
@@ -443,20 +509,22 @@ document.querySelectorAll('#kinds button').forEach(b=>b.onclick=()=>{enter(true)
 $('undo').onclick=()=>{if(!hist.length)return;clearInterval(timer);Object.assign(S,JSON.parse(hist.pop()));S.over=false;sel=-1;say(help());paint();save()};
 /*the opening screen and main menu. It only sits on top: the game underneath is already loaded and saved, so Continue is one tap*/
 const R_=document.documentElement;let rise=0,shutting=0;
-function menu(first){clearInterval(timer);clearTimeout(shutting);calm();mark();const D=leaving()||S.depth,t=$('title'),begun=S.depth>1||S.score>0||S.hand.some(h=>!h);
+function menu(first){clearInterval(timer);clearTimeout(shutting);calm();mark();sndText();const D=leaving()||S.depth,t=$('title'),begun=S.depth>1||S.score>0||S.hand.some(h=>!h);
  $('gt').textContent=begun?'Continue':'Start digging';$('where').textContent=begun?`${$('world').textContent}, depth ${D}`:'';$('where').hidden=$('new').hidden=!begun;$('mplace').textContent=begun?'Save code':'I have a code';
  /*the cage hangs deeper the further down you are*/t.style.setProperty('--down',Math.round(6+60*Math.min(1,(D-1)/(HOMEEND-1))));t.style.setProperty('--logo',`url(img/logo-${R_.dataset.world}.png)`);
- t.className='';t.hidden=false;R_.classList.add('titled');$('stage').inert=true;scrollTo(0,0);
+ t.className='';t.hidden=false;R_.classList.add('titled');hum();$('stage').inert=true;scrollTo(0,0);
  clearTimeout(rise);if(first&&!matchMedia('(prefers-reduced-motion:reduce)').matches){R_.classList.add('in');rise=setTimeout(land_,1900)}else land_()}
 const land_=()=>{clearTimeout(rise);R_.classList.remove('in');$('title').focus({preventScroll:true})};
 /*fast: something else is about to show, so don't fade*/
-function enter(fast){if($('title').hidden)return;clearTimeout(rise);page();R_.classList.remove('in','titled');$('stage').inert=false;const t=$('title');if(fast===true){t.hidden=true;return}t.className='off';shutting=setTimeout(()=>t.hidden=true,350)}
+function enter(fast){if($('title').hidden)return;clearTimeout(rise);page();R_.classList.remove('in','titled');hum();$('stage').inert=false;const t=$('title');if(fast===true){t.hidden=true;return}t.className='off';shutting=setTimeout(()=>t.hidden=true,350)}
 function page(p){R_.classList.toggle('page',!!p);document.querySelectorAll('.part').forEach(e=>e.classList.toggle('here',e.dataset.part==p));if(p){$('lab').scrollTop=0;$('shutb').focus({preventScroll:true})}}
 $('title').addEventListener('pointerdown',()=>{if(R_.classList.contains('in'))land_()});/*a tap skips the opening*/
 $('menu').addEventListener('click',e=>{const p=e.target.closest('[data-page]')?.dataset.page;if(p)page(p)});
 $('go').onclick=()=>{enter();if(!$('story').hidden)$('sh').focus({preventScroll:true})};$('home').onclick=()=>menu();
 const back=()=>{page();$('go').focus({preventScroll:true})};$('shutb').onclick=back;
 addEventListener('keydown',e=>{if(R_.classList.contains('in')){land_();e.preventDefault()}else if(e.key=='Escape'&&R_.classList.contains('page'))back()});
+const sndText=()=>$('snd').ariaPressed=String(!S.mute);
+$('snd').onclick=()=>{S.mute=!S.mute;sndText();save();if(S.mute)hum();else{wake();sfx('pick')}};
 let sure=0;const calm=()=>{clearTimeout(sure);sure=0;$('new').textContent='New game'};
 $('new').onclick=()=>{if(S.depth>1&&!sure){$('new').textContent='Start over?';sure=setTimeout(calm,3500);return}calm();fresh();enter()};/*a second tap, so one stray tap can't end a long game*/
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(code());$('copy').textContent='Copied'}catch(e){getSelection().selectAllChildren($('mine-code'));$('copy').textContent='Now copy it'}setTimeout(()=>$('copy').textContent='Copy code',2000)};
@@ -468,24 +536,24 @@ $('show').onclick=()=>{clearInterval(timer);clearTimeout(T);let b=S.start.slice(
 /*dragging*/
 function spot(e){const r=$('board').getBoundingClientRect(),st=r.width/S.n;return[Math.round((drag.gx-r.left)/st),Math.round((drag.gy-r.top)/st)]}
 function move(e){if(!drag||e.pointerId!=drag.pid)return;if(e.pointerType=='mouse'&&!e.buttons)return drop();if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;drag.on=true;sel=-1;try{$('tray').setPointerCapture(e.pointerId)}catch(_){}drag.el.classList.add('held');drag.el.classList.remove('sel');
-  const g=document.createElement('div');g.id='ghost';g.innerHTML=pieceHTML(drag.it);document.body.append(g);drag.g=g}
+  const g=document.createElement('div');g.id='ghost';g.innerHTML=pieceHTML(drag.it);document.body.append(g);drag.g=g;sfx('pick')}
  const s=SHAPES[drag.it.id];drag.gx=e.clientX-s.W*drag.st/2;drag.gy=e.clientY-(e.pointerType=='mouse'?s.H*drag.st/2:s.H*drag.st+44);
  drag.g.style.transform=`translate(${drag.gx}px,${drag.gy}px)`;preview(drag.it,...spot())}
 function drop(){const d=drag;drag=null;if(d?.g){d.g.remove();paint()}}
 function end(e){if(!drag||e.pointerId!=drag.pid)return;const d=drag;if(!d.on){drag=null;if(e.type=='pointerup'){tapAt=performance.now();pick(d.i)}return}
- const p=spot();drag=null;d.g.remove();tapAt=performance.now();if(e.type=='pointercancel'||!place(d.i,...p))paint()}
+ const p=spot();drag=null;d.g.remove();tapAt=performance.now();if(e.type=='pointercancel'||!place(d.i,...p)){sfx('back');paint()}}
 let tapAt=-1e4;
 $('tray').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||S.over||e.button||!e.isPrimary)return;drop();/*never let an unfinished drag block a new one*/const i=+b.dataset.i;
  drag={i,it:S.hand[i],el:b,pid:e.pointerId,x:e.clientX,y:e.clientY,st:$('board').getBoundingClientRect().width/S.n}});
 addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);addEventListener('blur',drop);$('tray').addEventListener('contextmenu',e=>e.preventDefault());
 /*tap or keyboard*/
-function pick(i,key){if(S.over||!S.hand[i])return;sel=sel==i?-1:i;ui();
+function pick(i,key){if(S.over||!S.hand[i])return;sel=sel==i?-1:i;ui();sfx(sel<0?'back':'pick');
  if(sel>=0){say('Now tap the board where the top left of the piece should go.');if(key){cur=spots(S.b,S.n,SHAPES[S.hand[sel].id])[0]||[0,0];$('board').focus();preview(S.hand[sel],...cur,true)}}}
 $('tray').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&performance.now()-tapAt>500)pick(+b.dataset.i,!e.detail)});
 $('tray').addEventListener('touchmove',e=>{if(drag&&e.cancelable)e.preventDefault()},{passive:false});
 addEventListener('dragstart',e=>e.preventDefault());
 $('board').addEventListener('click',e=>{if(sel<0||S.over)return;const k=[...$('board').children].indexOf(e.target.closest('#board>div'));if(k<0)return;const x=k%S.n,y=k/S.n|0;
- if(!place(sel,x,y)){preview(S.hand[sel],x,y,true);say("It doesn't fit there. Try another spot.")}});
+ if(!place(sel,x,y)){preview(S.hand[sel],x,y,true);sfx('back');say("It doesn't fit there. Try another spot.")}});
 $('board').addEventListener('keydown',e=>{if(sel<0)return;const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],s=SHAPES[S.hand[sel].id];
  if(m){e.preventDefault();cur=[Math.min(S.n-s.W,Math.max(0,cur[0]+m[0])),Math.min(S.n-s.H,Math.max(0,cur[1]+m[1]))];preview(S.hand[sel],...cur,true)}
  else if(e.key=='Enter'||e.key==' '){e.preventDefault();if(place(sel,...cur))$('tray').querySelector('button')?.focus()}
@@ -549,7 +617,7 @@ const TOPS={moon:MOON,ice:ICE,drift:DRIFT,live:LIVE,office:HOME};/*the first dep
 /*a card taller than the game stretches it, once its picture is in*/
 function roomy(){const el=$('story');if(el.hidden)return;$('game').style.minHeight='';if(el.scrollHeight>el.clientHeight)$('game').style.minHeight=`calc(${el.scrollHeight}px + var(--u)*var(--trim))`}
 $('pic').onload=roomy;
-function story(){const b=STORY[S.scene],el=$('story');el.hidden=!b;$('game').classList.toggle('told',!!b);$('play').inert=!!b;$('game').classList.remove('fall');if(!b){$('game').style.minHeight='';return}
+function story(){const b=STORY[S.scene],el=$('story');el.hidden=!b;$('game').classList.toggle('told',!!b);hum();$('play').inert=!!b;$('game').classList.remove('fall');if(!b){$('game').style.minHeight='';return}
  $('pic').src='img/'+b.img+'.png';$('pic').alt=b.alt;$('sby').textContent=b.by;$('sh').textContent=b.h;$('sp').textContent=S.scene=='shift'?REVIEW[S.choice]||REVIEW.drill:S.scene=='gate'?GATE[S.relic]||GATE.report:S.scene=='door'?DOOR[S.relic]||DOOR.report:S.scene=='shut'?SHUT[S.miner]||SHUT.leave:LAST[S.scene]?LAST[S.scene]():b.p;
  $('game').style.minHeight='';$('sgo').innerHTML=(S.peek&&TOPS[S.scene]?[['Start at depth '+TOPS[S.scene],'jump'],['Back to my game','dig']]:S.peek&&S.scene=='fin'?[['Back to my game','dig']]:b.go).map(([t,k])=>`<button data-to="${k}">${t}</button>`).join('');roomy();scrollTo(0,0);$('sh').focus({preventScroll:true})}
 $('sgo').onclick=e=>{let to=e.target.closest('button')?.dataset.to;if(!to)return;if(to=='ending')to=ending(S);const was=S.scene;
@@ -558,6 +626,9 @@ $('sgo').onclick=e=>{let to=e.target.closest('button')?.dataset.to;if(!to)return
  S.scene=STORY[to]?to:null;if(!S.scene)S.peek=false;if(to=='earth'||to=='jump'){$('from').value=S.from=to=='jump'?TOPS[was]:1;fresh()}story();if(!S.scene){if(TOPS[was])say(help());paint()}save()};
 $('beat').innerHTML=[['hum','Depth 6: the hum'],['wall','Depth 11: the wall'],['light','Depth 15: the light'],['find','The archway'],['moon','The moon'],['shift','Depth 21: the review'],['cold','Bottom of the moon'],['ice','The ice world'],['frozen','Depth 31: the last shift'],['gate','Bottom of the ice'],['drift','The low-gravity world'],['hut','Depth 41: something drifts by'],['door','Bottom of low gravity'],['live','The living world'],['copy','Depth 51: the copy'],['heart','Bottom of the living world'],['office','Head office'],['file','Depth 61: your file'],['core','The first machine'],['company','Ending: Head office'],['escape','Ending: Everybody out'],['home','Ending: Earth']].map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
 $('watch').onclick=()=>{enter(true);S.peek=true;S.scene=$('beat').value;story();save()};
+/*every sound on a button, to try them one by one*/
+$('sounds').innerHTML=[['pick','Pick up'],['back','Put back'],['place','Place'],['settle','Blocks settle'],['clear','Clear a line'],['crack','Rock cracks'],['crumble','Rock breaks'],['coal','Coal'],['crystal','Crystal'],['sand','Sand'],['mine','Mine'],['heal','Magmite heals'],['shatter','Shiverite shatters'],['hum','Driftite hum'],['up','Blocks fall up'],['grow','Creepstone grows'],['creep','Vine tightens'],['swallow','Block swallowed'],['echo','Echolith rings'],['dig','Next depth'],['stuck','No room left']].map(([k,t])=>`<button data-s="${k}">${t}</button>`).join('');
+$('sounds').onclick=e=>{const k=e.target.closest('button')?.dataset.s;if(!k)return;if(S.mute)$('snd').onclick();wake();if(!ac)return;if(k=='hum'){const h=drone(ac,out);h.set(.095);setTimeout(()=>h.end(true),4000)}else k=='up'?sfx('settle',{up:true,n:5}):sfx(k,{})};
 /*settings*/
 function look(){document.documentElement.classList.toggle('tools',!!S.tools);$('from').value=S.from||1;$('rnum').checked=!!S.nums;document.documentElement.classList.toggle('nums',!!S.nums);$('auto').checked=S.auto}
 /*one art pixel is a whole number of screen pixels, so the art stays crisp*/
