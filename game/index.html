@@ -162,7 +162,7 @@ h1,#score{margin:0;font-size:calc(var(--u)*13);line-height:.85;font-weight:400}
 #rocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:12px 8px}#rocks .tile{margin-bottom:4px}#rocks b{display:block;font-weight:400;color:#d9c3b4}
 #auto,#rnum{width:26px;height:26px;margin:0;accent-color:#ffc52e;flex:none}
 #mine-code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;font-size:18px}#code{flex:1;min-height:44px;padding:0 10px;font-size:18px;border:3px solid #8a5236;background:#2a1613;border-radius:0}#back label{flex:none}
-#sounds{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}#sounds button{min-height:48px}
+#sounds li{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 44px;gap:12px;align-items:center;padding:5px 0}#sounds li[hidden]{display:none}#sounds button{min-height:44px;padding:4px 8px;text-align:left}#sounds input{width:100%;height:44px;margin:0;accent-color:#ffc52e}#sounds output{text-align:right}#vols{display:block;user-select:all;-webkit-user-select:all}
 /*testing tools, and rocks you haven't met yet*/
 :root:not(.tools) .tester{display:none!important}
 #kinds li{display:grid;grid-template-columns:39px 1fr auto;gap:14px;align-items:center;padding:10px 0;line-height:1.4}#kinds b{display:block}#kinds .tile{--c:var(--line)}
@@ -201,7 +201,7 @@ h1,#score{margin:0;font-size:calc(var(--u)*13);line-height:.85;font-weight:400}
 </style>
 <div id="title" tabindex="-1" hidden><div id="mine"><div id="cage"></div></div>
 <h1 id="logo" role="img" aria-label="Mining puzzle"><b></b><span><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i></span></h1>
-<nav id="menu" aria-label="Main menu"><button id="go"><span id="gt">Start digging</span><small id="where"></small></button><button id="new">New game</button><div><button data-page="how">How to play</button><button id="snd" aria-label="Sound"><svg viewBox="0 0 11 9" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 3h2v3H0zM2 2h1v5H2zM3 1h1v7H3zM4 0h1v9H4z"/><path class="loud" d="M6 3h1v3H6zM8 1h1v1H8zM9 2h1v5H9zM8 7h1v1H8z"/><path class="mute" d="M6 2h1v1H6zM7 3h1v1H7zM8 4h1v1H8zM9 5h1v1H9zM10 6h1v1h-1zM10 2h1v1h-1zM9 3h1v1H9zM7 5h1v1H7zM6 6h1v1H6z"/></svg></button></div><button data-page="place" id="mplace">Save code</button><button data-page="tools" class="tester">Testing tools</button></nav></div>
+<nav id="menu" aria-label="Main menu"><button id="go"><span id="gt">Start digging</span><small id="where"></small></button><button id="new">New game</button><div><button data-page="how">How to play</button><button id="snd" data-page="sound" aria-label="Sound"><svg viewBox="0 0 11 9" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 3h2v3H0zM2 2h1v5H2zM3 1h1v7H3zM4 0h1v9H4z"/><path class="loud" d="M6 3h1v3H6zM8 1h1v1H8zM9 2h1v5H9zM8 7h1v1H8z"/><path class="mute" d="M6 2h1v1H6zM7 3h1v1H7zM8 4h1v1H8zM9 5h1v1H9zM10 6h1v1h-1zM10 2h1v1h-1zM9 3h1v1H9zM7 5h1v1H7zM6 6h1v1H6z"/></svg></button></div><button data-page="place" id="mplace">Save code</button><button data-page="tools" class="tester">Testing tools</button></nav></div>
 <section id="lab"><div id="shut"><button id="shutb">Back to menu</button></div><div class="part" data-part="place"><h2>Your place</h2><p>Best score: <b id="best">0</b></p>
 <p id="why">Your game saves itself on this device. If it ever goes missing, this code brings you back to the start of your depth, with your score and story choices.</p>
 <div class="row"><output id="mine-code"></output><button id="copy">Copy code</button></div>
@@ -212,8 +212,10 @@ h1,#score{margin:0;font-size:calc(var(--u)*13);line-height:.85;font-weight:400}
 <div class="row"><span>Your game waits while you watch</span><button id="watch">Play it</button></div>
 <label class="row" for="auto"><span>Add a special block to every set</span><input type="checkbox" id="auto" checked></label>
 <label class="row" for="rnum"><span>Show numbers on rocks</span><input type="checkbox" id="rnum"></label>
-<h2>Sounds</h2><p>Tap one to hear it by itself.</p><div id="sounds"></div>
 </div>
+<div class="part" data-part="sound"><h2>Sound</h2><div class="row"><span id="sndt"></span><button id="onoff"></button></div>
+<p>Slide to set how loud each one is, and tap a name to hear it. The middle is the normal volume.</p><ul id="sounds"></ul>
+<div class="row"><button id="vreset">Reset all volumes</button><button id="vcopy" class="tester">Copy my volumes</button></div><output id="vols"></output></div>
 <div class="part" data-part="how"><h2>How to play</h2><p>Drag the three pieces onto the board, in any order. Fill a whole row or column to clear it, and every rock in it takes a hit. Break all the rock to dig down.</p><p>Every set of three has at least one way to fit. If you run out of room, you try the same depth again with new pieces.</p>
 <h2>Rocks</h2><p>Break all the rock to dig down. The pieces get bigger and a harder rock joins the mix every 5 depths. Each hit wears a rock down to the next softer kind.</p>
 <ul id="rocks"><li><span class="tile h1"></span>Sandstone<b>1 clear</b></li><li data-from="6"><span class="tile h2"></span>Limestone<b>2 clears</b></li><li data-from="11"><span class="tile h3"></span>Granite<b>3 clears</b></li><li data-from="16"><span class="tile h4"></span>Basalt<b>4 clears</b></li><li data-from="21"><span class="tile h5"></span>Obsidian<b>5 clears</b></li><li data-from="16"><span class="tile m2"></span>Magmite<b>2 clears, heals</b></li><li data-from="26"><span class="tile s1"></span>Shiverite<b>1 clear, shatters</b></li><li data-from="36"><span class="tile d2"></span>Driftite<b>2 clears, floats</b></li><li data-from="46"><span class="tile c1"></span>Creepstone<b>1 clear, grows</b></li><li data-from="46"><span class="tile c2"></span>Swallowed block<b>2 clears</b></li><li data-from="56"><span class="tile e2"></span>Echolith<b>2 clears, repeats</b></li></ul>
@@ -379,6 +381,7 @@ const SOUNDS={
  mine(t,h){t(0,240,55,.42,.8);t(0,430,90,.16,.3,'square');h(0,2600,220,.5,1,.5);h(.02,700,200,.35,.7,.7)},
  /*n: blocks that fell, up: they fell up*/
  settle(t,h,{n=3,up=false}){several(Math.min(6,n),i=>{const w=wob(.14),at=i*.032+Math.random()*.012,v=1-.1*i;t(at,(up?250:350)*w,(up?430:180)*w,.085,.34*v);h(at,800*w,420,.05,.42*v)})},
+ up(t,h,o){SOUNDS.settle(t,h,{...o,up:true})},
  heal(t,h){h(0,5200,3200,.45,.14,1,.1);[[0,250,480],[.1,310,600],[.21,390,800]].forEach(([at,a,b])=>t(at,a,b,.11,.42,'sine',.02));t(.36,620,620,.22,.16)},
  shatter(t,h){t(0,1100,320,.05,.24,'square');h(0,5600,3600,.16,.6,.6);several(11,i=>{const f=2300+Math.random()*3300;t(.015+i*.024+Math.random()*.02,f,f*.985,.07+Math.random()*.2,.12,'sine')})},
  /*the vine creaks one stage tighter*/
@@ -390,7 +393,7 @@ const SOUNDS={
  dig(t,h){[587,494,392,294].forEach((f,i)=>t(i*.085,f,f*.97,.13,.28));h(0,1500,350,.55,.4,.7,.05);t(.36,330,130,.2,.6);h(.36,900,300,.16,.6)},
  stuck(t){t(0,330,325,.2,.26);t(.19,262,247,.34,.28)}};
 /*evens out how loud they feel, measured on what a phone speaker can play. Moves you make all the time stay softer than the big ones*/
-const LEVEL={pick:3,back:3,place:2.6,crack:1.9,crumble:1.5,settle:2,crystal:.65,swallow:.8,shatter:.85,sand:.9,stuck:2,coal:1.2,mine:1.25};
+const LEVEL={pick:3,back:3,place:2.6,crack:1.9,crumble:1.5,settle:2,up:2,crystal:.65,swallow:.8,shatter:.85,sand:.9,stuck:2,coal:1.2,mine:1.25};
 /*plays into any audio context, so the sounds can also be measured without speakers*/
 function synth(ac,out){const len=2*ac.sampleRate,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
  return(name,o={},at=0,vol=1)=>{const t0=ac.currentTime+.005+at,all=ac.createGain();all.gain.value=vol*(LEVEL[name]||1);all.connect(out);
@@ -462,7 +465,7 @@ function ui(){hum();S.top=Math.max(S.top||1,S.depth||1);document.querySelectorAl
  $('info').textContent=`Depth ${S.depth}, the same for everyone: ${pc(c=>c<4)}% small pieces, ${pc(c=>c==4)}% medium, ${pc(c=>c>4)}% large. Rocks: ${[...f.list.map((c,h)=>c?c+' '+ROCKS[h].toLowerCase():''),f.mag?f.mag+' magmite':'',f.shiv?f.shiv+' shiverite':'',f.drift?f.drift+' driftite':'',f.creep?f.creep+' creepstone':'',f.echo?f.echo+' echolith':''].filter(Boolean).join(', ')}.`}
 /*show each wave: blocks pop, the rest drop, then the next wave*/
 function animate(waves,dug,healed=[],grew=-1,i=0){clearTimeout(T);if(i>=waves.length){if(dug)sfx('dig');else if(S.over)sfx('stuck',{},.35);if(dug&&S.scene=='find')return collapse();if(dug&&leaving())return cells(Array(S.n*S.n).fill(0));bud=S.bud;heard=S.last;cells(S.b);if(grew>=0){$('board').children[grew].classList.add('grown');sfx(+kind(S.b[grew])[1]>1?'swallow':'grow',{},.12)}if(crept&&bud&&S.b[bud.k]&&grip(bud)&&grew<0){$('board').children[bud.k].classList.add('crawl');sfx('creep',{},.12)}crept=false;if(healed.length)sfx('heal',{},.15);for(const k of healed)$('board').children[k].classList.add('heal');if(dug){const B=$('board');B.classList.remove('dig');void B.offsetWidth;B.classList.add('dig')}return}/*leave the tray alone: a piece may be mid-drag*/const w=waves[i],ch=$('board').children;waveSound(w,i);cells(w.before);for(const k of w.gone)ch[k].classList.add('pop');for(const k of w.cracked)ch[k].classList.add('crack');for(const k of w.mines)ch[k].classList.add('boom');for(const k of w.shards)ch[k].classList.add('shat');for(const k of w.echoes)ch[k].classList.add('ring');for(const k of w.coals)for(let j=0;j<S.n;j++){ch[(k/S.n|0)*S.n+j].classList.add('flame');ch[j*S.n+k%S.n].classList.add('flame')}
- T=setTimeout(()=>{cells(w.after);if(w.moves.length)sfx('settle',{n:w.moves.length,up:w.moves[0][1]<0},.27);for(const[k,d]of w.moves){ch[k].style.setProperty('--d',d);ch[k].classList.add('drop')}T=setTimeout(()=>animate(waves,dug,healed,grew,i+1),w.moves.length?380:0)},300)}
+ T=setTimeout(()=>{cells(w.after);if(w.moves.length)sfx(w.moves[0][1]<0?'up':'settle',{n:w.moves.length},.27);for(const[k,d]of w.moves){ch[k].style.setProperty('--d',d);ch[k].classList.add('drop')}T=setTimeout(()=>animate(waves,dug,healed,grew,i+1),w.moves.length?380:0)},300)}
 /*Earth's last rock: the empty floor shakes, light comes up through it from the bottom, then the archway*/
 function collapse(){cells(Array(S.n*S.n).fill(0));[...$('board').children].forEach((d,k)=>d.style.setProperty('--w',(.25+(S.n-1-(k/S.n|0))*.13+Math.abs(k%S.n-3.5)*.03).toFixed(2)+'s'));$('game').classList.add('fall');T=setTimeout(()=>{flash();story()},1900)}
 const flash=()=>{const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')};
@@ -471,15 +474,18 @@ function preview(it,x,y,showBad){clearTimeout(T);cells(S.b);const s=SHAPES[it.id
  if(!ok)return;const r=play1(S.b,S.n,it,x,y,S.last),w=r.waves[0];if(!w)return;for(const k of[...w.gone,...w.cracked])ch[k].classList.add('hit');
  if(r.waves.some(w=>w.moves.length))r.b.forEach((v,k)=>{if(v&&hue(v)!='rock'&&v!=w.before[k]){ch[k].classList.add('land');ch[k].style.setProperty('--l',light(hue(v)))}})}
 /*sound. A browser allows it only after the first tap, and it stops when the game is out of sight*/
+const loud=()=>{if(out)out.gain.value=.6*gain('all')};
 let ac=null,out=null,play_=null,hum_=null;
-function wake(){if(S?.mute||document.hidden)return;if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{if(navigator.audioSession)navigator.audioSession.type='ambient';/*on an iPhone: don't stop the player's own music, and obey the silent switch*/ac=new C();out=mixer(ac);play_=synth(ac,out)}catch(e){ac=null;return}}
+function wake(){if(S?.mute||document.hidden)return;if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{if(navigator.audioSession)navigator.audioSession.type='ambient';/*on an iPhone: don't stop the player's own music, and obey the silent switch*/ac=new C();out=mixer(ac);loud();play_=synth(ac,out)}catch(e){ac=null;return}}
  if(ac.state!='running')ac.resume().then(hum,()=>{});hum()}
 for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,wake,true);
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else wake()});
-function sfx(name,o,at,vol){if(!ac||S.mute||document.hidden)return;if(ac.state=='running')return play_(name,o,at,vol);const t=performance.now();ac.resume().then(()=>{if(performance.now()-t<200)play_(name,o,at,vol)},()=>{})}
+/*the player's own volumes, 0 to 200 with 100 as it comes, kept in the save as S.vol. Squared, because that is closer to how loud it feels*/
+const gain=k=>((S.vol?.[k]??100)/100)**2;
+function sfx(name,o,at,vol=1){vol*=gain(name);if(!vol)return;if(!ac||S.mute||document.hidden)return;if(ac.state=='running')return play_(name,o,at,vol);const t=performance.now();ac.resume().then(()=>{if(performance.now()-t<200)play_(name,o,at,vol)},()=>{})}
 /*driftite hums while it is on the board, but not under the menu or a story card*/
 function hum(){if(!ac||!S?.b)return;const n=leaving()?0:S.b.filter(drifty).length,on=n&&!S.mute&&!R_.classList.contains('titled')&&!$('game').classList.contains('told');
- if(on){hum_??=drone(ac,out);hum_.set(.07+.025*Math.min(n,3))}else if(hum_){hum_.end(!n&&!S.mute);hum_=null}}
+ if(on){hum_??=drone(ac,out);hum_.set((.07+.025*Math.min(n,3))*gain('hum'))}else if(hum_){hum_.end(!n&&!S.mute);hum_=null}}
 /*one wave of a clear*/
 function waveSound(w,i){const fired={};for(const k of w.gone){const v=w.before[k];if(hue(v)!='rock'&&kind(v))fired[kind(v)]=(fired[kind(v)]||0)+1}
  sfx('clear',{n:w.lines,chain:i},.04);if(w.cracked.length)several(Math.min(3,w.cracked.length),j=>sfx('crack',{},.02+j*.05,.9));if(w.broke)sfx('crumble',{},.05);
@@ -517,14 +523,15 @@ function menu(first){clearInterval(timer);clearTimeout(shutting);calm();mark();s
 const land_=()=>{clearTimeout(rise);R_.classList.remove('in');$('title').focus({preventScroll:true})};
 /*fast: something else is about to show, so don't fade*/
 function enter(fast){if($('title').hidden)return;clearTimeout(rise);page();R_.classList.remove('in','titled');hum();$('stage').inert=false;const t=$('title');if(fast===true){t.hidden=true;return}t.className='off';shutting=setTimeout(()=>t.hidden=true,350)}
-function page(p){R_.classList.toggle('page',!!p);document.querySelectorAll('.part').forEach(e=>e.classList.toggle('here',e.dataset.part==p));if(p){$('lab').scrollTop=0;$('shutb').focus({preventScroll:true})}}
+function page(p){if(p=='sound'){sndText();showVols()}R_.classList.toggle('page',!!p);document.querySelectorAll('.part').forEach(e=>e.classList.toggle('here',e.dataset.part==p));if(p){$('lab').scrollTop=0;$('shutb').focus({preventScroll:true})}}
 $('title').addEventListener('pointerdown',()=>{if(R_.classList.contains('in'))land_()});/*a tap skips the opening*/
 $('menu').addEventListener('click',e=>{const p=e.target.closest('[data-page]')?.dataset.page;if(p)page(p)});
 $('go').onclick=()=>{enter();if(!$('story').hidden)$('sh').focus({preventScroll:true})};$('home').onclick=()=>menu();
 const back=()=>{page();$('go').focus({preventScroll:true})};$('shutb').onclick=back;
 addEventListener('keydown',e=>{if(R_.classList.contains('in')){land_();e.preventDefault()}else if(e.key=='Escape'&&R_.classList.contains('page'))back()});
-const sndText=()=>$('snd').ariaPressed=String(!S.mute);
-$('snd').onclick=()=>{S.mute=!S.mute;sndText();save();if(S.mute)hum();else{wake();sfx('pick')}};
+function sndText(){$('snd').ariaPressed=String(!S.mute);$('snd').ariaLabel=S.mute?'Sound, off':'Sound, on';$('sndt').textContent=S.mute?'Sound is off':'Sound is on';$('onoff').textContent=S.mute?'Turn on':'Turn off'}
+function mute(m){S.mute=m;sndText();save();if(m)hum();else wake()}
+$('onoff').onclick=()=>{mute(!S.mute);sfx('pick')};
 let sure=0;const calm=()=>{clearTimeout(sure);sure=0;$('new').textContent='New game'};
 $('new').onclick=()=>{if(S.depth>1&&!sure){$('new').textContent='Start over?';sure=setTimeout(calm,3500);return}calm();fresh();enter()};/*a second tap, so one stray tap can't end a long game*/
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(code());$('copy').textContent='Copied'}catch(e){getSelection().selectAllChildren($('mine-code'));$('copy').textContent='Now copy it'}setTimeout(()=>$('copy').textContent='Copy code',2000)};
@@ -626,9 +633,19 @@ $('sgo').onclick=e=>{let to=e.target.closest('button')?.dataset.to;if(!to)return
  S.scene=STORY[to]?to:null;if(!S.scene)S.peek=false;if(to=='earth'||to=='jump'){$('from').value=S.from=to=='jump'?TOPS[was]:1;fresh()}story();if(!S.scene){if(TOPS[was])say(help());paint()}save()};
 $('beat').innerHTML=[['hum','Depth 6: the hum'],['wall','Depth 11: the wall'],['light','Depth 15: the light'],['find','The archway'],['moon','The moon'],['shift','Depth 21: the review'],['cold','Bottom of the moon'],['ice','The ice world'],['frozen','Depth 31: the last shift'],['gate','Bottom of the ice'],['drift','The low-gravity world'],['hut','Depth 41: something drifts by'],['door','Bottom of low gravity'],['live','The living world'],['copy','Depth 51: the copy'],['heart','Bottom of the living world'],['office','Head office'],['file','Depth 61: your file'],['core','The first machine'],['company','Ending: Head office'],['escape','Ending: Everybody out'],['home','Ending: Earth']].map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
 $('watch').onclick=()=>{enter(true);S.peek=true;S.scene=$('beat').value;story();save()};
-/*every sound on a button, to try them one by one*/
-$('sounds').innerHTML=[['pick','Pick up'],['back','Put back'],['place','Place'],['settle','Blocks settle'],['clear','Clear a line'],['crack','Rock cracks'],['crumble','Rock breaks'],['coal','Coal'],['crystal','Crystal'],['sand','Sand'],['mine','Mine'],['heal','Magmite heals'],['shatter','Shiverite shatters'],['hum','Driftite hum'],['up','Blocks fall up'],['grow','Creepstone grows'],['creep','Vine tightens'],['swallow','Block swallowed'],['echo','Echolith rings'],['dig','Next depth'],['stuck','No room left']].map(([k,t])=>`<button data-s="${k}">${t}</button>`).join('');
-$('sounds').onclick=e=>{const k=e.target.closest('button')?.dataset.s;if(!k)return;if(S.mute)$('snd').onclick();wake();if(!ac)return;if(k=='hum'){const h=drone(ac,out);h.set(.095);setTimeout(()=>h.end(true),4000)}else k=='up'?sfx('settle',{up:true,n:5}):sfx(k,{})};
+/*the sound page: a volume for everything and one for each sound. Sounds of rock you haven't met wait for their depth*/
+const VOLS=[['all','Everything'],['pick','Pick up'],['back','Put back'],['place','Place'],['settle','Blocks settle'],['clear','Clear a line'],['crack','Rock cracks'],['crumble','Rock breaks'],['coal','Coal'],['crystal','Crystal'],['sand','Sand'],['mine','Mine',MINES],['heal','Magmite heals',MOON],['shatter','Shiverite shatters',ICE],['hum','Driftite hum',DRIFT],['up','Blocks fall up',DRIFT],['grow','Creepstone grows',LIVE],['creep','Vine tightens',LIVE],['swallow','Block swallowed',LIVE],['echo','Echolith rings',HOME],['dig','Next depth'],['stuck','No room left']];
+$('sounds').innerHTML=VOLS.map(([k,t,d])=>`<li${d?` data-from="${d}"`:''}><button data-s="${k}">${t}</button><input type="range" min="0" max="200" step="10" data-v="${k}" aria-label="${t} volume"><output></output></li>`).join('');
+const sliders=()=>[...$('sounds').querySelectorAll('input')];
+function showVols(){for(const e of sliders()){const v=S.vol?.[e.dataset.v]??100;e.value=v;e.nextElementSibling.textContent=v+'%'}$('vols').textContent=''}
+/*the hum plays for a moment, and follows the slider while it does*/
+let taste=null,tasting=0;
+function hear(k){if(S.mute)mute(false);wake();if(!ac)return;if(k!='hum')return sfx(k=='all'?'clear':k,{});taste??=drone(ac,out);taste.set(.095*gain('hum'));clearTimeout(tasting);tasting=setTimeout(()=>{taste.end(true);taste=null},3000)}
+$('sounds').onclick=e=>{const k=e.target.closest('button')?.dataset.s;if(k)hear(k)};
+$('sounds').oninput=e=>{const k=e.target.dataset.v,v=+e.target.value;S.vol={...S.vol,[k]:v};if(v==100)delete S.vol[k];e.target.nextElementSibling.textContent=v+'%';loud();if(k=='hum')hear(k)};
+$('sounds').onchange=e=>{save();if(e.target.dataset.v!='hum')hear(e.target.dataset.v)};
+$('vreset').onclick=()=>{S.vol={};loud();showVols();save();sfx('clear',{})};
+$('vcopy').onclick=async()=>{const t='My volumes: '+(VOLS.filter(([k])=>S.vol?.[k]!=null).map(([k,n])=>`${n} ${S.vol[k]}%`).join(', ')||'all normal');$('vols').textContent=t;try{await navigator.clipboard.writeText(t);$('vcopy').textContent='Copied'}catch(e){getSelection().selectAllChildren($('vols'));$('vcopy').textContent='Now copy it'}setTimeout(()=>$('vcopy').textContent='Copy my volumes',2000)};
 /*settings*/
 function look(){document.documentElement.classList.toggle('tools',!!S.tools);$('from').value=S.from||1;$('rnum').checked=!!S.nums;document.documentElement.classList.toggle('nums',!!S.nums);$('auto').checked=S.auto}
 /*one art pixel is a whole number of screen pixels, so the art stays crisp*/
